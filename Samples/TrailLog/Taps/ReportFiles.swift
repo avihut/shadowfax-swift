@@ -126,8 +126,11 @@ extension XCTestCase {
 
     /// Reads the report's own copy of the picture, once every part is made. A drawing that failed is one colour all
     /// over, which no screen of Trail Log is, and a screen has no pixel that is see-through.
+    ///
+    /// - Parameter screen: A screenshot from before the composer: down the middle of the top of it, what the screen
+    ///   shows lit is not to be black in the picture. A drawing that failed behind a sheet is black there only.
     @MainActor
-    func checkThePicture(_ app: XCUIApplication) {
+    func checkThePicture(_ app: XCUIApplication, against screen: CGImage? = nil) {
         let send = element(app, "composer.send")
         XCTAssertTrue(holds(NSPredicate(format: "isEnabled == true"), of: send, within: 30), "every part is made")
         let pictures = reportFolders().flatMap { folder in
@@ -139,6 +142,23 @@ extension XCTestCase {
         guard let file = pictures.first,
               let image = UIImage(contentsOfFile: file.path(percentEncoded: false))?.cgImage
         else { return XCTFail("the picture can't be read") }
+        let pixels = pixels(of: image)
+        XCTAssertFalse(pixels.allSatisfy { $0 == pixels.first }, "the picture is one colour all over")
+        // The fourth byte of a pixel, and so the highest of its number, is how opaque it is.
+        XCTAssertTrue(pixels.allSatisfy { $0 >> 24 == 0xFF }, "some of the picture is see-through")
+        guard let screen else { return }
+        XCTAssertEqual([screen.width, screen.height], [image.width, image.height], "the picture is the screen's size")
+        let shown = self.pixels(of: screen)
+        let black = (0 ..< image.height / 10).filter { row in
+            let at = row * image.width + image.width / 2
+            // Red alone, and well above black: an edge that is drawn soft is not taken for a lit one.
+            return shown[at] & 0xFF > 64 && pixels[at] & 0x00FF_FFFF == 0
+        }
+        XCTAssertEqual(black, [], "black in the picture where the screen is lit")
+    }
+
+    /// A number for each pixel, row by row from the top: how opaque it is in the highest byte, its red in the lowest.
+    private func pixels(of image: CGImage) -> [UInt32] {
         var pixels = [UInt32](repeating: 0, count: image.width * image.height)
         pixels.withUnsafeMutableBytes { bytes in
             CGContext(
@@ -147,8 +167,6 @@ extension XCTestCase {
                 bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue,
             )?.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
         }
-        XCTAssertFalse(pixels.allSatisfy { $0 == pixels.first }, "the picture is one colour all over")
-        // The fourth byte of a pixel, and so the highest of its number, is how opaque it is.
-        XCTAssertTrue(pixels.allSatisfy { $0 >> 24 == 0xFF }, "some of the picture is see-through")
+        return pixels
     }
 }

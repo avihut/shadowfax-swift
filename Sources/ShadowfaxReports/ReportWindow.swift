@@ -4,7 +4,7 @@
     import UIKit
 
     /// The window the composer is shown in, above the app's sheets, covers and alerts. It is there only while the
-    /// composer is, and closing it leaves the screens under it as they were.
+    /// composer is, and closing it leaves the screens under it as they were, but for the keyboard.
     final class ReportWindow: UIWindow {
         /// The one that is up. It holds itself here, and nothing holds it once it has closed.
         private(set) static var current: ReportWindow?
@@ -68,9 +68,8 @@
             Self.current = nil
         }
 
-        // shortcut: after an action is picked and backed out of, the sheet may go without a word. The composer then
-        // says "Sending" until Stop is tapped, and a swipe down closes it, report and all. The real thing notices that
-        // the sheet is gone.
+        // shortcut: an end that UIKit tells of after the sheet has left is not heard, so a report that went then is not
+        // said to be sent. The real thing waits for it while the reporter has the report back.
 
         /// The system's share sheet for the archive, over the composer. True only when the system says that it was
         /// completed.
@@ -79,43 +78,61 @@
             while let next = top.presentedViewController {
                 top = next
             }
-            let sheet = UIActivityViewController(activityItems: [report.archive], applicationActivities: nil)
+            let sheet = SharedSheet(activityItems: [report.archive], applicationActivities: nil)
             // An iPad shows it as a popover, which needs a place to point from.
             sheet.popoverPresentationController?.sourceView = top.view
             sheet.popoverPresentationController?.sourceRect = CGRect(
                 x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0,
             )
             sheet.popoverPresentationController?.permittedArrowDirections = []
-            let answer = Answer()
+            let end = ShareEnd()
+            sheet.gone = { [weak top, weak sheet] in
+                // A turn later: what the handler is told of the same end comes first, and a screen that took the
+                // sheet's
+                // place is there. The sheet itself, still on its way out, is not another.
+                Task {
+                    let shown = top?.presentedViewController
+                    end.sheetWent(showingAnother: shown != nil && shown !== sheet)
+                }
+            }
+            Self.listen(to: sheet, for: end)
             // The composer's half sheet would keep a tap above it from closing the share sheet.
             composer?.isCovered = true
             defer { composer?.isCovered = false }
-            sheet.completionWithItemsHandler = { [weak sheet] activity, completed, _, error in
-                // Backing out of a chosen action leaves the sheet up: it isn't over.
-                if !completed, activity != nil, sheet?.presentingViewController != nil {
-                    return
-                }
-                answer.give(error.map { .failure($0) } ?? .success(completed))
-            }
             return try await withTaskCancellationHandler {
                 try await withCheckedThrowingContinuation { continuation in
-                    answer.waiting = continuation
+                    end.answer = { continuation.resume(with: $0) }
                     top.present(sheet, animated: true)
                 }
             } onCancel: {
-                Task { @MainActor in answer.give(.success(false)) }
+                Task { @MainActor in end.give(.success(false)) }
+            }
+        }
+
+        /// By UIKit's header the handler is "set to nil after activity performs or view controller is dismissed". So
+        /// after a back-out it is set again, for the sheet's next end to have one to call: at once, and on the next
+        /// turn too, in case UIKit clears it as this one returns.
+        private static func listen(to sheet: UIActivityViewController, for end: ShareEnd) {
+            sheet.completionWithItemsHandler = { [weak sheet] activity, completed, _, error in
+                let isUp = sheet?.presentingViewController != nil
+                guard end.told(chose: activity != nil, completed: completed, error: error, isUp: isUp), let sheet
+                else { return }
+                listen(to: sheet, for: end)
+                Task { listen(to: sheet, for: end) }
             }
         }
     }
 
-    /// The share sheet's answer, taken once: it may say it twice.
-    @MainActor
-    private final class Answer {
-        var waiting: CheckedContinuation<Bool, any Error>?
+    /// The system's sheet, which says that it has left the screen: its handler may not be called then.
+    private final class SharedSheet: UIActivityViewController {
+        var gone: (@MainActor () -> Void)?
 
-        func give(_ result: Result<Bool, any Error>) {
-            waiting?.resume(with: result)
-            waiting = nil
+        override func viewDidDisappear(_ animated: Bool) {
+            super.viewDidDisappear(animated)
+            // Not where a chosen action's own screen has only covered it.
+            if isBeingDismissed || presentingViewController == nil {
+                gone?()
+            }
         }
     }
 #endif

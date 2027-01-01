@@ -156,7 +156,6 @@ Findings of reviews that didn't block. Each is fixed in the production pass or w
 - V1.3, `tools/absent.sh:100`: an app that isn't stripped holds the paths of its source folders, so the second way's debug store build would fail in a checkout whose folder is spelled `Shadowfax`.
 - V1.3, `tools/absent.sh:8` and `:18`: nothing holds that every target of the package begins with `Shadowfax`, which the check relies on. A test over `Package.swift` would.
 - V1.3, `tools/absent.sh:123`: a string table written as UTF-16 text is not read as words. The app's own table is still found by its name.
-- V1.3, `docs/keeping-it-out.md:143`, due with V2.2: say that a product that stands on another of ours needs that one's object file too. Reports needs the core's beside its own.
 - V1.3, `docs/keeping-it-out.md:92`, due with V1.7: Xcode's dialog may ask for one target for each product, with no "None" for the store target. Not tried.
 - V1.3, `AGENTS.md:52`, `Sources/ShadowfaxReports/ReportArchive.swift:117`: not every word of the package is in one file. A report's summary has English of its own, and what a report's files say stays English: a developer reads them (V1.14).
 - V1.4, `tools/reasons.sh:52`: the second half of the `volumeAvailableCapacity` pattern can't match, since the SDK's symbol goes on with letters where it wants none. Reading the value without naming the key is missed. No test plants it.
@@ -190,6 +189,16 @@ Findings of reviews that didn't block. Each is fixed in the production pass or w
 - V1.11, `Sources/Shadowfax/MenuWindow.swift`, `MenuWindow.init?`: it asks again what `openingPlace` has just asked. Handed the scene, it would not need to fail at all.
 - V1.14, `Samples/TrailLog/Sources/Localizable.xcstrings`: the Hebrew of rows that only test builds have ("Height correction", "Send the trips") goes into Trail Log's store builds too. They are the app's own words and no trace of the package, but an app may copy the pattern.
 - V1.13: when the rule on who makes a tag `X.Y.Z` is set, `release.yml`'s comment and the two lines of this plan that say there is none change with it, and they say too that a branch pushed to this repository runs its own workflows with the rights they ask for.
+- V2.2, `AppScreen.swift`: the second drawing looks at the screen as it is when the part is made, not as it was at the picture. An app that was black then and isn't now is told that a true picture couldn't be made.
+- V2.2, `AppScreen.swift`: a screen drawn by Metal or video alone may be black both ways, and a black picture is then kept and shown as a whole one. Untried.
+- V2.2, `AppScreen.swift`: on an iPad in Split View or a resized window the picture is the screen's size, black outside the app's window. Untried.
+- V2.2, `AppScreen.swift`: with two scenes in front, or one on an outside display, the picture and the composer can come from another scene than the menu's.
+- V2.2, `ReportWindow.swift`: an iPad window closed with the composer up leaves `current` set, so no report can be started until the app starts anew. Untried.
+- V2.2, `ComposerView.swift`: the ✕ drops what was written without asking, though a swipe is held off for that. The spec is silent.
+- V2.2: “Copy” counts as sent, and Done then deletes the zip. Whether a paste after that still gives the file is untried.
+- V2.2, `docs/design/spec.md`: it has neither `shownAs:` nor the answer of `menu.report(…)`.
+- V2.2: no guide tells an app how to add `Reports()`.
+- V2.2, `ReportAssembly.swift`: a picture that is cut short is shown as far as it draws, which may be nothing, and is sent whole. The system calls it complete.
 
 ## Found while building
 
@@ -207,14 +216,7 @@ Gaps and questions builders met. Each builder adds its own lines, in its pull re
 - V2.1: an offered part has only a title. The Add board shows a smaller line and a size before it is made, and `offer` has no place for either (V2.4).
 - V2.1: an extension can add text, named values or a file, not bytes it holds in memory. A file it writes for a report is its own to delete: the package deletes only its copy.
 - V2.1: the closure `offer` takes runs on the main actor. `collect(into:)` (V2.2) should be on the main actor too, so that an extension's closure can use the extension's own properties.
-- V2.1: a part that couldn't be made is left out of the archive, and nothing in the archive says so. The composer (V2.2) has to show it.
 - V2.1: a report that the app is ended in the middle of stays in the temporary folder until iOS empties it. The outbox's task can sweep it.
-- V2.1: `ShadowfaxReports` is not a product yet, so GitHub's build compiles it for macOS only until V2.2 adds the product.
-- V2.1, for V2.2: the folder and the zip are named by the second. Two calls of `archive()` on one report within a second share a folder, and the second deletes it under the first, which then fails or zips with parts missing. A folder of its own for each packing closes this.
-- V2.1, for V2.2: a part removed while the report is being packed either makes the packing fail or, if it was copied already, still goes, and a zip already packed keeps a part removed after it. The composer has to close Remove while it sends, and pack again after a removal.
-- V2.1, for V2.2: an offered part that is still being made when Send is tapped is left out of the archive without a word. The composer has to wait for it, or say that it won't go.
-- V2.1, for V2.2: packing never checks whether its task was cancelled. It leaves nothing behind, but a large zip goes on after the composer closed, though work has to stop then.
-- V2.1, for V2.2: an offered part that is removed while it is made, and asked for again, is made twice at once. If the first run fails, the part says it failed and the good result of the second is thrown away.
 - V1.2: an app with its own type called `Shake` or `Rows` writes `Shadowfax::Shake`, which needs Swift 6.3 (Xcode 26.4). On an older Xcode a scoped import and a typealias still name the app's type, so it has to rename its own. For V1.7's guide.
 - V1.2: with several scenes, as on an iPad, the menu opens in the scene attached or updated last, not the one in front.
 - V1.2: `mise run build` does not compile the tap tests, so a mistake in them shows first in the tap run. `xcodebuild build-for-testing` finds it without a simulator.
@@ -227,12 +229,10 @@ Gaps and questions builders met. Each builder adds its own lines, in its pull re
 - V1.3: the second way rests on how Xcode names a package's object file, `Shadowfax.o`. If a new Xcode changes that, the test builds stop linking. Each further product an app takes this way has a line of its own, untried while there is one product.
 - V1.3: the clicks for Xcode's window in `docs/keeping-it-out.md` were not tried there, and the check has read no app but Trail Log and the tests' own. V1.7's fresh agent is the first to do either.
 - V1.3: `mise run absent` runs on GitHub and is not in `daft.yml`'s gate before a merge, which stays the way back.
-- V1.3, for V2.2: the composer's words go into a `Words.swift` of `ShadowfaxReports`, each written with `Language.word` in every language, with a line in the template catalog. The words test reads every product and fails without them (V1.14).
 - V1.4: no install that the second lock refuses was tried, and no simulator or cable install can show it refusing: both are tester's installs by design. A debug build by cable was tried on a real iPhone, and opens. `docs/second-lock.md` marks each kind of install.
 - V1.4, before version 1 ends: what `AppDistributor.current` answers in a TestFlight build, how long it takes and whether it needs the network is not known. If it fails there, testers have no menu. Try it before an app moves over.
 - V1.4, for V1.6: `UserDefaults` is on Apple's required-reason list, so the gate now refuses it, `@AppStorage` too. A switch and slow animations kept across launches need another place, such as a file of the package's own.
 - V1.4, for V3: file dates are on the list too. An outbox that sorts or ages its reports has to keep the date inside them.
-- V1.4, for V1.6 and V2.2: the lock holds back `attach` and `open()`. Whatever else starts something from the app's own code, `menu.report(…)` first, has to ask the lock too.
 - V1.4, for V1.6: in a TestFlight build the package starts a moment after the launch, when the system has answered. An open at launch has to be asked for after the menu is attached: before that, `open()` still does nothing.
 - V1.4: on Mac Catalyst and visionOS the package has no way to tell the install, so it stays shut there unless the app starts it for customers.
 - V1.4: `mise run reasons` runs on GitHub, in the `absent` job, and is not in `daft.yml`'s gate before a merge.
@@ -271,13 +271,10 @@ Gaps and questions builders met. Each builder adds its own lines, in its pull re
 - V1.7: `testFourRowsAndNoRowsComeUpLow` was red on GitHub, on this task's pull request and on `master`, because the app began to read the sheet's way late, with it already far up (554 of 874 points). The test now closes the menu and opens it anew when that happens, three openings at the most, and notes each late one with its numbers. Of every opening it asks that the menu was never higher than half the screen or than where it came to rest, and that it rests at half the screen.
 - V1.10: the compiler of Xcode 26.3 doesn't open an `any DebugExtension` that is handed to a `some DebugExtension` argument, and that of 26.6 and 27.3 does. Only the gate's `oldest-xcode` job sees such a line.
 - V1.10, V1.14, for 0.1.1's release notes: an app that copied the whole `Shadowfax.xcstrings` of 0.1.0 and has Hebrew shows every line of its copy in English, until it deletes the lines it didn't change. A line its copy lacks, the close button's "Close" on iOS 18, is the package's word in the app's language, and in English only in a language the package doesn't speak.
-- V1.10, for V2.2: its composer uses the button roles `.close` and `.confirm`, which are iOS 26's. Whichever of the two lands second mends them. The core's close button is internal, so the composer writes its own.
-- V1.10: `ShadowfaxReports` isn't a product yet, so `oldest-xcode` doesn't build it. It does once V2.2 adds the product.
 - V1.11: iOS reads `applicationSupportsShakeToEdit` within its own handling of a shake, seen in the simulator on 27.2: the switch is off for that call alone. Apple doesn't say so, and the tap test is what would tell.
 - V1.10: on iOS 18, with the menu full and light, the status bar is white on the app's light screen. iOS expects black behind a sheet, and the menu's window is clear.
 - V1.14: Foundation leaves Hebrew's old language code `iw` as it is (tried on macOS), so the package reads it as Hebrew itself.
 - V1.14: a language in any String Catalog of an app counts as a language of that app. So an app that copies the whole `Shadowfax.xcstrings` and speaks no Hebrew would be listed as speaking it, and on a Hebrew phone could turn right to left. The guide says to delete the languages the app doesn't have. Reasoned from how a bundle lists its localizations, not tried on a phone.
-- V1.14, for V2.2 and V2.6: a number inside a word is `%lld` in a catalog, and the words test takes every value for a text, `%@`. The first word with a number needs the test told.
 - V1.14: Trail Log has Hebrew for the Tools menu and for the rows the Hebrew pictures show. Much of the rest of it reads in English when it runs in Hebrew.
 - V1.14: in a right-to-left app a line that begins with a Latin word is laid out from the left. The package marks the lines it starts with a name (`Ending.line`, internal to the core; the composer's builder needs it as `package`). It marks no sentence of the app's, such as an error's words on a failed row, and not the copied build text, whose "iOS" line begins in Latin.
 - V1.13: GitHub runs a tag's workflow and `tools/release.sh` as the tagged commit has them, so a tag on a commit that is not on `master` could carry changed ones, with no stop in them. Before anybody else can write to the repo: restrict who makes a tag `X.Y.Z`.
@@ -285,7 +282,7 @@ Gaps and questions builders met. Each builder adds its own lines, in its pull re
 - V1.13: the repository is `shadowfax-swift` now. Never again a repository called `shadowfax` under this account: it would end GitHub's redirect from the old address, by which apps may still name the package.
 - V2.2: the composer shows no offered part and has no way to ask for one, so `offer` puts nothing in a report until V2.4.
 - V2.2: a report from the app's code doesn't get what the app set on the menu (`.tint` on the view, `.around`, its environment), only the window's tint and light or dark.
-- V2.2: after an action is picked in the share sheet and backed out of, the sheet may go without a word, and the composer says “Sending” until Stop. A swipe down then closes it, and the report is gone.
+- V2.2: where the share sheet leaves with no end told, the composer goes back to the report, and an end told after that isn't heard: a report that went then isn't said to be sent. Whether iOS ever does so is untried.
 - V2.2: the system's zip can't be stopped: a large one goes on after the composer closed, and is then deleted.
 - V2.2: every report is `kind` “issue” with no cause: nothing says yet what set it off.
 - V2.2: the picture of the screen has no keyboard, only the empty place for it: iOS draws the keyboard in a window of its own, which no public interface hands to the app.

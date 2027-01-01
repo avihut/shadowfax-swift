@@ -1,4 +1,5 @@
 import Foundation
+import ImageIO
 import Observation
 import Shadowfax
 import UniformTypeIdentifiers
@@ -19,6 +20,9 @@ package final class ReportAssembly {
         package let kind: Kind
         package let url: URL
         package let size: Int
+        /// A picture that is one still image the phone can draw: the composer shows it as a picture. Any other, such
+        /// as an SVG, an animated GIF or a damaged file, is a card that the system's preview opens.
+        package let isStill: Bool
     }
 
     package enum State {
@@ -239,11 +243,23 @@ package final class ReportAssembly {
                 try data?.write(to: destination)
             }
             let size = try destination.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-            return Made(kind: kind, url: destination, size: size)
+            let isStill = kind == .picture && Self.isStill(destination)
+            return Made(kind: kind, url: destination, size: size, isStill: isStill)
         } catch {
             try? FileManager.default.removeItem(at: destination)
             throw error
         }
+    }
+
+    private nonisolated static func isStill(_ url: URL) -> Bool {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil), CGImageSourceGetCount(source) == 1,
+              CGImageSourceGetStatusAtIndex(source, 0) == .statusComplete
+        else { return false }
+        // Decoded, small, and not only named: a damaged file can name itself a picture.
+        let small: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 64,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, small as CFDictionary) != nil
     }
 
     private nonisolated static func kind(ofExtension ending: String) -> Kind {

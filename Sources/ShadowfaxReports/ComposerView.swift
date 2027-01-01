@@ -165,11 +165,11 @@
         }
 
         private var pictures: [ReportAssembly.Item] {
-            composer.parts.filter { $0.state.made?.kind == .picture }
+            composer.parts.filter { $0.state.made?.isStill == true }
         }
 
         private var others: [ReportAssembly.Item] {
-            composer.parts.filter { $0.state.made?.kind != .picture }
+            composer.parts.filter { $0.state.made?.isStill != true }
         }
 
         /// How many parts and how large, what goes outside any part, and that nothing has gone yet.
@@ -192,10 +192,11 @@
             // Whoever opens a part has stopped writing. A keyboard left up comes back with the page, and the page has
             // been seen to leave that one no room: the last parts stayed under it.
             isInWords = false
-            switch made.kind {
-            // Where no copy can be made, as on a full phone, the preview names the report's own.
-            case .file, .recording: file = (try? composer.assembly.titled(item.id)) ?? made.url
-            case .picture, .text, .values: path.append(item.id)
+            if made.isStill || made.kind == .text || made.kind == .values {
+                path.append(item.id)
+            } else {
+                // Where no copy can be made, as on a full phone, the preview names the report's own.
+                file = (try? composer.assembly.titled(item.id)) ?? made.url
             }
         }
 

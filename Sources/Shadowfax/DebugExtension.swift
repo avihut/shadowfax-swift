@@ -35,7 +35,8 @@ public protocol DebugExtension {
 
     /// What the extension puts into a report. It is asked each time a report is started, on the main actor, and may
     /// read the extension's own properties. Add what goes in every report, and offer what is only made when asked for.
-    /// Keep it quick. In a customer's install it is never asked.
+    /// Keep it quick. In a customer's install it is never asked, unless the menu was made with
+    /// `startsForCustomers: true`.
     func collect(into report: inout ReportDraft)
 }
 

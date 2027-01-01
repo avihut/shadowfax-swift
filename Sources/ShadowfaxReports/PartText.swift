@@ -6,7 +6,8 @@ enum PartText {
     /// The lines of a part's own page, or nil where its copy can't be read: no lines would look like an empty part.
     @concurrent
     static func lines(_ made: ReportAssembly.Made) async -> [Substring]? {
-        await (try? read(made))?.split(separator: "\n", omittingEmptySubsequences: false)
+        // Any line end: a log with Windows ones would be one line, and laid out whole.
+        await (try? read(made))?.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
     }
 
     /// Empty for a part that isn't text or values.

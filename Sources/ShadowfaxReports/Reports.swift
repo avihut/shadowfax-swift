@@ -142,7 +142,9 @@ public extension Shadowfax {
     ///   - text: Text that goes with the report, as a part of its own the reporter sees and can remove.
     /// - Returns: False when no composer opens: the menu lists no ``Reports``, a composer is up already, the app has
     ///   no scene, or the second lock keeps the package shut. That is so in a customer's install (unless the menu was
-    ///   made with `startsForCustomers: true`), and while the package doesn't know yet which install this is.
+    ///   made with `startsForCustomers: true`), and while the package doesn't know yet which install this is. True says
+    ///   that one was asked for: none opens all the same where no folder for the report can be made, and of two calls
+    ///   made while an open menu is closing, only the first's words are in the composer.
     @discardableResult
     func report(_ message: String = "", attaching text: String? = nil) -> Bool {
         startReport(ReportRequest(message: message, attached: text)) { $0.stage.take() }

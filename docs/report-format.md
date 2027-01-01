@@ -40,7 +40,7 @@ One JSON object, in UTF-8.
 | `cause` | string | Yes | What set the report off, such as `shake` |
 | `system` | object | Yes | `name` (such as `iOS`) and `version` (such as `26.2`) of the operating system |
 | `device` | object | Yes | `model`: the hardware's model identifier, such as `iPhone18,3`. It is the same for every phone of that model |
-| `parts` | array | No | The parts, in the order the reporter saw them. It may be empty |
+| `parts` | array | No | The parts, in the order they were added. The composer shows the pictures first. It may be empty |
 
 Each entry of `parts`:
 

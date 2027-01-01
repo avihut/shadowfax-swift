@@ -332,6 +332,16 @@ struct ComposerTests {
         #expect(bench.destination.reports.map { $0.parts.map(\.title) } == [[]])
     }
 
+    @Test func `a text with Windows line ends is laid out line by line`() async throws {
+        let bench = try Bench()
+        defer { bench.end() }
+        let composer = try bench.composer(attached: "line one\r\nline two\r\n")
+        await composer.making?.value
+        let made = try #require(composer.parts.first?.state.made)
+
+        #expect(await PartText.lines(made) == ["line one", "line two", ""])
+    }
+
     @Test func `a part's text is what the report's own copy holds`() async throws {
         let bench = try Bench()
         defer { bench.end() }

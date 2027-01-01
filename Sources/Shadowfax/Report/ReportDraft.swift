@@ -6,7 +6,8 @@ import Foundation
 /// the reporter asks for it and not before.
 /// The title is the part's name in the report's files, and what the reporter reads beside the part, so write it for
 /// them. An app in more than one language gives `shownAs:` as well: the reporter reads that, and the files keep the
-/// title, so that the part has one name in every report.
+/// title, so that the part has one name in every report. The reporter then never sees the title, and it goes with
+/// the report all the same: put nothing of a person's in it.
 public struct ReportDraft: Sendable {
     package private(set) var parts: [ReportPart] = []
 

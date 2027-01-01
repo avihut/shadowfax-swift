@@ -264,7 +264,11 @@ final class ReportTaps: XCTestCase {
                 XCTAssertEqual((field.value as? String)?.count, 3, over)
             }
             picture("screen-\(over)")
+            let screen = XCUIScreen.main.screenshot().image.cgImage
             openComposer(app)
+            if over == "sheet" {
+                checkThePicture(app, against: screen)
+            }
             element(app, "composer.part.1.open").tap()
             XCTAssertTrue(element(app, "part.picture").waitForExistence(timeout: 10))
             pause()

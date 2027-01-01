@@ -4,6 +4,9 @@
     /// The app's screen: the scene in front, and a picture of it.
     @MainActor
     enum AppScreen {
+        // shortcut: with two scenes in front, or one on an outside display, any of them is taken, which can be another
+        // than the menu's. The real thing keeps the scene the report was started from.
+
         /// The scene in front, or, with none in front, any the app has.
         static var scene: UIWindowScene? {
             let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
@@ -14,8 +17,11 @@
         /// The app's windows that are on the screen, lowest first: the package's own are not among them.
         private static func windows(of scene: UIWindowScene) -> [UIWindow] {
             scene.windows
-                // The package's windows are told by their module's name, the core's being out of reach from here.
-                .filter { !$0.isHidden && !String(reflecting: type(of: $0)).hasPrefix("Shadowfax") }
+                // The package's windows are told by their modules' names, the core's being out of reach from here.
+                .filter { window in
+                    let name = String(reflecting: type(of: window))
+                    return !window.isHidden && !name.hasPrefix("Shadowfax.") && !name.hasPrefix("ShadowfaxReports.")
+                }
                 .sorted { $0.windowLevel < $1.windowLevel }
         }
 
