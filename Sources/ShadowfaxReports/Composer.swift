@@ -106,8 +106,9 @@ final class Composer {
     var isCovered = false
 
     /// A swipe down closes the composer only where nothing written would be lost, or where another sheet is in the
-    /// way of the swipe. The second matters beyond the swipe: UIKit drops every tap outside a sheet that can't be
-    /// swiped away, and a sheet over it then can't be closed by a tap beside it.
+    /// way of the swipe. Without the second, UIKit holds the composer's sheet modal under that other one, and by its
+    /// header such a sheet ignores events outside its bounds. Whether that would keep a tap beside the other sheet from
+    /// closing it is not known.
     var maySwipeAway: Bool {
         switch phase {
         case .writing: words.isEmpty

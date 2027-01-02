@@ -96,7 +96,7 @@
                 }
             }
             Self.listen(to: sheet, for: end)
-            // The composer's half sheet would keep a tap above it from closing the share sheet.
+            // The composer's own sheet is not to be held modal under the share sheet: see `maySwipeAway`.
             composer?.isCovered = true
             defer { composer?.isCovered = false }
             return try await withTaskCancellationHandler {

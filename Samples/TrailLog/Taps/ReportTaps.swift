@@ -282,7 +282,9 @@ final class ReportTaps: XCTestCase {
     func testThePictureIsTheOpeningsAndInALiveMenuTheRowsPress() {
         XCTAssertFalse(capturedAfterPainting(launched("-TrailLogPaint", "YES"), name: "captured-ordinary"))
         XCTAssertTrue(
-            capturedAfterPainting(launched("-TrailLogPaint", "YES", "-TrailLogLow", "YES"), name: "captured-live"),
+            capturedAfterPainting(
+                launched("-TrailLogPaint", "YES", "-TrailLogLow", "YES"), name: "captured-live", isPaintedRed: true,
+            ),
         )
     }
 
@@ -306,14 +308,14 @@ final class ReportTaps: XCTestCase {
 @MainActor
 private extension ReportTaps {
     /// Paints the app from its menu, reports, and says whether the middle of the picture is red.
-    func capturedAfterPainting(_ app: XCUIApplication, name: String) -> Bool {
+    func capturedAfterPainting(_ app: XCUIApplication, name: String, isPaintedRed: Bool = false) -> Bool {
         removeReportFolders() // the last app's, ended with its composer up
         openByShake(app)
         element(app, "menu.paint").tap()
         pause()
         element(app, "menu.report").tap()
         XCTAssertTrue(element(app, "composer.part.1.open").waitForExistence(timeout: 20))
-        checkThePicture(app)
+        checkThePicture(app, isPaintedRed: isPaintedRed)
         pause()
         element(app, "composer.part.1.open").tap()
         XCTAssertTrue(element(app, "part.picture").waitForExistence(timeout: 10))

@@ -129,8 +129,9 @@ extension XCTestCase {
     ///
     /// - Parameter screen: A screenshot from before the composer: down the middle of the top of it, what the screen
     ///   shows lit is not to be black in the picture. A drawing that failed behind a sheet is black there only.
+    /// - Parameter isPaintedRed: The app is red all over, so the picture may be one colour: red is asked of it then.
     @MainActor
-    func checkThePicture(_ app: XCUIApplication, against screen: CGImage? = nil) {
+    func checkThePicture(_ app: XCUIApplication, against screen: CGImage? = nil, isPaintedRed: Bool = false) {
         let send = element(app, "composer.send")
         XCTAssertTrue(holds(NSPredicate(format: "isEnabled == true"), of: send, within: 30), "every part is made")
         let pictures = reportFolders().flatMap { folder in
@@ -143,7 +144,13 @@ extension XCTestCase {
               let image = UIImage(contentsOfFile: file.path(percentEncoded: false))?.cgImage
         else { return XCTFail("the picture can't be read") }
         let pixels = pixels(of: image)
-        XCTAssertFalse(pixels.allSatisfy { $0 == pixels.first }, "the picture is one colour all over")
+        if isPaintedRed {
+            let middle = pixels[image.height / 2 * image.width + image.width / 2]
+            let (red, green, blue) = (middle & 0xFF, middle >> 8 & 0xFF, middle >> 16 & 0xFF)
+            XCTAssertTrue(red > 180 && green < 120 && blue < 120, "the picture of the red app isn't red")
+        } else {
+            XCTAssertFalse(pixels.allSatisfy { $0 == pixels.first }, "the picture is one colour all over")
+        }
         // The fourth byte of a pixel, and so the highest of its number, is how opaque it is.
         XCTAssertTrue(pixels.allSatisfy { $0 >> 24 == 0xFF }, "some of the picture is see-through")
         guard let screen else { return }
