@@ -17,7 +17,7 @@ Your rows are SwiftUI views, so most of them move as they are. This page says wh
 | The menu's list, its sections and screens | Your sections and `NavigationLink`s | In `Rows { … }` |
 | A toggle, a picker, a stepper, a text field | The same SwiftUI view | In `Rows { … }` |
 | A button that shows running, done or failed, with a question if you like | `ActionRow`, and its `ask:` | In `Rows { … }` |
-| A long job with a progress bar, Stop and a file to share | `ActionRow` whose action is handed `progress` and returns `.done(file:)`. The screen does not lock meanwhile, and the finished row has a Share button until the menu closes on it, and with `removingAfterwards: true` only until the share sheet has closed, shared or not | In `Rows { … }` |
+| A long job with a progress bar, Stop and a file to share | `ActionRow` whose action is handed `progress` and returns `.done(file:)`. The screen does not lock meanwhile, and the finished row has a Share button until the menu closes on it, and with `removingAfterwards: true` only until iOS says that the sharing has ended, when the file is removed. Where iOS never says so, the file stays | In `Rows { … }` |
 | Your own words for an error, or an error that closes the menu | `ActionRow`'s `onError:`, which returns an `ActionFailure` | In `Rows { … }` |
 | A slider that shows its value | `SliderRow` | In `Rows { … }` |
 | A value that a long press copies | `.copies(_:)` on the row | In `Rows { … }` |
@@ -79,7 +79,7 @@ private struct TripRows: View {
             }
             let file = URL.temporaryDirectory.appending(path: "trips.csv")
             try lines.joined(separator: "\n").write(to: file, atomically: true, encoding: .utf8)
-            return .done(file: file, removingAfterwards: true)   // only for a file made for this once: gone when the share sheet closes, shared or not
+            return .done(file: file, removingAfterwards: true)   // only for a file made for this once: removed when iOS says the sharing has ended, else it stays
         }
         // When it throws, the row says the error's `localizedDescription` (make your errors `LocalizedError`), with
         // "Try again". `onError:` is only for other words or to close the menu: `ActionFailure("Your words.", closesMenu: true)`.
@@ -155,6 +155,5 @@ Your store build does not have the package, so every line that names something o
 
 - With no heights given, a menu of four rows or fewer comes up at half the screen and can be dragged to full. A longer one comes up full, and so does every menu at an accessibility text size.
 - The sheet has its own close button, so a "Done" button of yours is not moved.
-- The keyboard does not come back after it closes.
 - With several windows, as on an iPad, it opens in the one that was attached or updated last, not the one in front.
 - Your UI tests find the package’s own controls by these identifiers: `menu.close`; for an `ActionRow` with the id `menu.export`, that id, and it with `.confirm`, `.stop`, `.progress`, `.share` or `.retry` after it; over the app, `menu.export.alert.ok` and `menu.export.alert.share`; `<id>.value` for the value a `SliderRow` shows; `menu.slowAnimations`; of `BuildInfo`, `menu.build.version`, `.number`, `.model` and `.system` for its four values, and `menu.build.copy`; `menu.reset` and `menu.reset.confirm` for the row of `ResetEverything`; and `menu.copy` for the item a long press on a `.copies(_:)` row offers.

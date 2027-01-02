@@ -8,7 +8,31 @@
 
     /// An extension of the app's own. Without one of its launch arguments it shows nothing.
     struct TapsRows: DebugExtension {
+        /// The menu these rows are in, for the row that closes it. Two menus list them, and each has its own.
+        private final class Host {
+            weak var menu: Shadowfax?
+        }
+
+        private let host = Host()
+
+        func attach(to menu: Shadowfax) {
+            host.menu = menu
+        }
+
         var rows: some View {
+            if TapsHearing.asked != nil {
+                Button("Take the focus") { TapsEar.current?.becomeFirstResponder() }
+                    .accessibilityIdentifier("menu.takeFocus")
+                Button("Close, then take the focus") {
+                    host.menu?.close { TapsEar.current?.becomeFirstResponder() }
+                }
+                .accessibilityIdentifier("menu.closeAndTakeFocus")
+                Button("Put up a sheet in the app") { TapsAppSheet.shared.isUp = true }
+                    .accessibilityIdentifier("menu.putUpSheet")
+            }
+            if TapsShare.isAsked {
+                TapsShareRow(menu: host.menu)
+            }
             if TapsSetup.hasData {
                 TapsDataRow()
             }
@@ -30,6 +54,9 @@
             }
             if TapsSetup.readsPasteboard {
                 TapsPasteRow()
+            }
+            if UserDefaults.standard.bool(forKey: "TrailLogCloseSteps") {
+                TapsCloseRows(host: { host.menu })
             }
             if TapsSetup.canTurnDark {
                 Button("Turn dark") { TapsScheme.shared.isDark = true }
