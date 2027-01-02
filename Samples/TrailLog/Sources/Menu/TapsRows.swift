@@ -41,6 +41,9 @@
                 Button("Put up a sheet in the app") { TapsAppSheet.shared.isUp = true }
                     .accessibilityIdentifier("menu.putUpSheet")
             }
+            if TapsScroll.isAsked {
+                TapsScrollRows()
+            }
             if TapsShare.isAsked {
                 TapsShareRow(menu: host.menu)
             }

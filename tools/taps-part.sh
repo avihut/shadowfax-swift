@@ -16,18 +16,10 @@ die() {
     echo "taps: $*" >&2
     exit 1
 }
-# TRIAL: `report7` is the composer's picture and share sheet tests.
-if [ "$1" = report7 ]; then
-    for test in \
-        ReportTaps/testAReportFromCodeHasItsWordsItsTextAndAPicture \
-        ReportTaps/testAnEndingNoRowHasShownIsSaidOverTheComposerAndBothStay \
-        ReportTaps/testThePictureOverASheetAnAlertTheKeyboardAndAPasswordField \
-        ReportTaps/testThePictureIsTheOpeningsAndInALiveMenuTheRowsPress \
-        HebrewTaps/testTheComposerInHebrew \
-        ReportTaps/testAReportFromTheMenuIsShownWholeSharedAndLeavesNothing \
-        ReportTaps/testBackingOutOfSavingToFilesAndClosingTheShareSheetLeavesTheReportWhole; do
-        echo "-only-testing:TrailLogTaps/$test"
-    done
+# TRIAL: `scroll` is ScrollTaps and its control in the composer.
+if [ "$1" = scroll ]; then
+    echo "-only-testing:TrailLogTaps/ScrollTaps"
+    echo "-only-testing:TrailLogTaps/ReportTaps/testTheSameDragFromACardInTheComposerOpensItOnIOS18"
     exit 0
 fi
 part=${1%/*}
