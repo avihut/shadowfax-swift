@@ -153,7 +153,7 @@ enum ShareSheet {
 }
 
 /// An ending, said over the app when the menu that would show it is gone.
-struct Ending {
+package struct Ending {
     let title: LocalizedStringResource
     let message: String
     /// The row's id.
@@ -197,7 +197,10 @@ struct Ending {
     /// first letter does, so a Latin name would lay a Hebrew app's line out from the left. Where the app reads right to
     /// left, a mark (U+200F) starts the line from the right, and each part is set apart (U+2068, U+2069), so that it
     /// reads as it would alone. Elsewhere it is the parts with the dots between them, and nothing more.
-    static func line(_ parts: [String], isRightToLeft: Bool) -> String {
+    ///
+    /// `package` for the composer, which lays out every part's lines with it, an app's own part as well as a ready-made
+    /// one. A ready-made part never uses it in its own text.
+    package static func line(_ parts: [String], isRightToLeft: Bool = Language.appReadsRightToLeft) -> String {
         guard isRightToLeft else { return parts.joined(separator: " · ") }
         return "\u{200F}" + parts.map { "\u{2068}\($0)\u{2069}" }.joined(separator: " · ")
     }

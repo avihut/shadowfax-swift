@@ -42,6 +42,8 @@ public final class Shadowfax {
     /// What holds the menu on the screen. It is nil while the menu is closed.
     private(set) var presented: AnyObject?
     private var isAttached = false
+    /// An extension is being told that the menu is about to open.
+    private var isOpening = false
     private let lock: SecondLock
     /// The kept switches, which are read once the lock has opened.
     private let switches: Switches
@@ -88,8 +90,15 @@ public final class Shadowfax {
     public func open() {
         switch lock.isOpen {
         case true?:
-            guard presented == nil else { return }
-            presented = present?(self)
+            guard presented == nil, !isOpening, let present else { return }
+            isOpening = true
+            defer { isOpening = false }
+            extensions.forEach { $0.menuWillOpen() }
+            presented = present(self)
+            // No menu came up: nothing may be left believing that it is open.
+            if presented == nil {
+                extensions.forEach { $0.menuDidClose() }
+            }
         case false?:
             return
         case nil:
@@ -176,6 +185,7 @@ public final class Shadowfax {
     func closed() {
         presented = nil
         runs.menuClosed()
+        extensions.forEach { $0.menuDidClose() }
         let waiting = whenClosed
         whenClosed = []
         for then in waiting {

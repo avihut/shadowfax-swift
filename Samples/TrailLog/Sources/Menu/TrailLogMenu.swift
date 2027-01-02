@@ -2,6 +2,7 @@
 // flag, which only the test builds set (project.yml).
 #if TRAIL_LOG_MENU
     import Shadowfax
+    import ShadowfaxReports
     import SwiftUI
 
     extension View {
@@ -45,6 +46,15 @@
                 } else if let count = TapsSetup.rowCount {
                     Rows { TapsShortRows(count: count) }
                 } else if !TapsSetup.hasNoRows {
+                    // The two around `Reports()` time what it does as the menu opens, for a tap test.
+                    if TapsSetup.timesOpening {
+                        TapsStopwatchStart()
+                    }
+                    Reports() // "Report an issue", and `menu.report(…)`
+                    if TapsSetup.timesOpening {
+                        TapsStopwatchStop()
+                    }
+                    TripReport(store: store) // what a report about Trail Log holds besides
                     Rows { // what it shows: any SwiftUI rows
                         TrailRows(store: store)
                     }
@@ -78,6 +88,9 @@
                 .overlay {
                     if TapsSetup.canShare {
                         TapsShareButtons(menu: menu)
+                    }
+                    if TapsSetup.reportsFromCode {
+                        TapsReportButton(menu: menu)
                     }
                 }
                 .modifier(TapsSetup())

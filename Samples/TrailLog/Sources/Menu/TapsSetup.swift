@@ -19,7 +19,7 @@
     /// while something is scrolled, and offers the long menu's rows in a plain list of the app's own to compare.
     /// `-TrailLogFlatSlider YES` adds a slider with a range of no length, and `-TrailLogGlide YES` a square that
     /// crosses the trips by an animation of the app's own. `-TrailLogHebrew YES` adds rows for the Hebrew pictures.
-    /// `TapsMends.swift` holds two more, and `TapsFocus.swift` its own.
+    /// `TapsMends.swift`, `TapsReports.swift`, `TapsFocus.swift` and `TapsScroll.swift` hold more.
     struct TapsSetup: ViewModifier {
         static var hasNoShake: Bool {
             UserDefaults.standard.bool(forKey: "TrailLogNoShake")
@@ -109,6 +109,8 @@
                 .redacted(reason: Self.isDisabled ? .placeholder : [])
                 // The app's own light or dark, which `menu.turnDark` changes while the menu is up.
                 .preferredColorScheme(TapsScheme.shared.isDark ? .dark : nil)
+                .tapsForReports()
+                .tapsForScrolling()
                 .overlay(alignment: .bottomLeading) { corner }
                 .overlay(alignment: .leading) { TapsFocusCorner() }
                 .onAppear {
@@ -134,9 +136,7 @@
                 .alert("An alert", isPresented: $isAlert) {
                     Button("OK") {}
                 }
-                .sheet(isPresented: $isPlain) {
-                    plain
-                }
+                .sheet(isPresented: $isPlain) { plain }
         }
 
         /// The long menu's rows with nothing of the menu around them.
@@ -172,6 +172,7 @@
             if hasField || TrailSettings.shared.showsField {
                 TapsField()
             }
+            TapsSecureField()
             if Self.countsLeftovers {
                 Button("Left: \(left)") { left = TapsLeftovers.count }
                     .trailButtons()

@@ -125,7 +125,7 @@ description = "Press Trail Log's controls in the simulator --sim names, as a fin
 depends = ["xcode:gen"]
 usage = '''
 flag "--sim <name>" help="The simulator, by name" default="Shadowfax"
-flag "--part <part>" help="One part of the tests, such as 1/3 (tools/taps-part.sh). All of them without it"
+flag "--part <part>" help="One part of the tests, such as 1/4 (tools/taps-part.sh). All of them without it"
 '''
 # The result bundle and the pictures the tests attached stay in .build/taps/ until the next run. A test that fails runs
 # once more, and the run says so (tools/taps.sh).

@@ -1,6 +1,5 @@
-# The gate. Each command is one mise task in a step of its own: a red one is repeated on a Mac by the same command.
-# `ci-gate` is the one check the rules on master ask for.
-# `pull_request`, never `pull_request_target`: a stranger's code gets a read-only token and no secret.
+# A TRIAL THAT IS NEVER MERGED: drags that begin on a button of a sheet's page, on iOS 18.6, and two of them on 27.
+# `ci-gate` fails whatever happens, so that this cannot land by mistake.
 name: CI
 
 on:
@@ -11,98 +10,164 @@ on:
 permissions:
   contents: read
 
-# A newer push to a pull request cancels the older run. Every run on master has a group of its own.
 concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
-# The runners are xcode-27, macos-26 or ubuntu-latest and no other: a larger one is billed, public repo or not.
+# macos-15 is a plain, free label, and its image has iOS 18.5 and 18.6 built in; xcode-27 is the gate's own.
+# Never a -large or -xlarge one: a larger runner is billed, public repo or not.
 jobs:
-  # One after another on one Mac: together they take about a third of what a part of the taps does, and a full run holds
-  # five Macs. Each step after `check` runs after a red one too, which leaves the job red. None runs where the setup
-  # failed, so that nothing looks green that never had its tools.
-  checks:
-    runs-on: xcode-27
+  taps-18:
+    name: drag, iOS 18.6
+    runs-on: macos-15
     timeout-minutes: 45
+    env:
+      IOS: "18.6"
     steps:
-      - &checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The image's default Xcode is an older one.
-      - &xcode
-        name: Choose the Xcode that .xcode-version names
-        run: echo "DEVELOPER_DIR=/Applications/Xcode_$(cat .xcode-version).app/Contents/Developer" >> "$GITHUB_ENV"
-      - &mise
-        id: mise
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - name: Choose Xcode 26.3
+        run: echo "DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer" >> "$GITHUB_ENV"
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          # shortcut: the same mise on every run, but Dependabot doesn't move it: raise it by hand.
           version: 2026.12.16
-      - run: mise run check
-      # Before the builds, so that it starts as clean as in a job of its own. It builds in .build/absent.
-      - if: &after_setup ${{ !cancelled() && steps.mise.outcome == 'success' }}
-        run: mise run absent
-      # What an app that adds the package would have to declare to Apple: nothing.
-      - if: *after_setup
-        run: mise run reasons
-      - if: *after_setup
-        run: mise run build
-      - if: *after_setup
-        run: mise run test
-
-  # The tap tests in three jobs side by side. tools/taps-part.sh says which classes each runs.
-  taps:
-    runs-on: xcode-27
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false # one red part mustn't take the others' evidence with it
-      matrix:
-        part: [1, 2, 3]
-    steps:
-      - *checkout
-      - *xcode
-      - *mise
-      # The image's own iPhone 17: a "Shadowfax" would be made anew on each run, and a new simulator is slow at first.
-      - run: mise run taps --sim "iPhone 17" --part "${{ matrix.part }}/${{ strategy.job-total }}"
-      # The result bundle and the pictures taken out of it, after a failed run too.
+      - run: mise run taps --sim "iPhone 16" --part drag18
+        env:
+          SIM_IOS_MAX: "18.6"
+          SIM_TYPE: iPhone-16
+      - name: What the tests wrote down
+        if: always()
+        run: |
+          cd .build/taps
+          for folder in pictures*; do
+            jq -r '.[] | .testIdentifier as $test | .attachments[]
+              | select(.exportedFileName | endswith(".txt"))
+              | select(.suggestedHumanReadableName
+                  | (startswith("Debug description") or startswith("App UI hierarchy")) | not)
+              | "\($test)\t\(.suggestedHumanReadableName)\t\(.exportedFileName)"' "$folder/manifest.json" |
+              while IFS="$(printf '\t')" read -r test name file; do
+                echo "== $folder $test ${name%%_*}"
+                cat "$folder/$file"
+                echo
+              done
+          done
+      # XCUITest attaches the tree of the screen where a test fails: printed here, so that no result need be fetched.
+      - name: The screen where a test failed
+        if: always()
+        run: |
+          cd .build/taps
+          for folder in pictures*; do
+            jq -r '.[] | .testIdentifier as $test | .attachments[]
+              | select(.suggestedHumanReadableName | startswith("App UI hierarchy"))
+              | "\($test)\t\(.exportedFileName)"' "$folder/manifest.json" |
+              while IFS="$(printf '\t')" read -r test file; do
+                echo "== $folder $test"
+                cat "$folder/$file"
+                echo
+              done
+          done
+      - name: All 9 ran, on iOS 18.6
+        if: always()
+        run: |
+          for result in .build/taps/result.xcresult .build/taps/second.xcresult; do
+            [ -d "$result" ] || continue
+            summary=$(xcrun xcresulttool get test-results summary --path "$result")
+            echo "$summary" | jq -r '.devicesAndConfigurations[]
+              | "\(.device.deviceName): iOS \(.device.osVersion) (\(.device.osBuildNumber)), "
+                + "\(.passedTests) passed, \(.failedTests) failed, \(.skippedTests) skipped"'
+            echo "$summary" | jq -e --arg ios "$IOS" '.devicesAndConfigurations
+              | length > 0 and all(.[]; (.device.osVersion | startswith($ios)))' >/dev/null ||
+              { echo "::error::not on iOS $IOS"; exit 1; }
+          done
+          xcrun xcresulttool get test-results summary --path .build/taps/result.xcresult |
+            jq -e '.totalTestCount == 9' >/dev/null || { echo "::error::not 9 tests"; exit 1; }
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: taps-${{ matrix.part }}-${{ github.run_attempt }}
+          name: drag-${{ github.job }}-${{ github.run_attempt }}
           path: .build/taps
           include-hidden-files: true # or nothing under .build is taken
-          if-no-files-found: error # record.txt is always here: a run with no result fails in the task
+          if-no-files-found: error
           retention-days: 7
 
-  # The oldest Xcode the package is built with: what is said of it and never built breaks again. The package's
-  # products alone, for a phone, with no simulator and no tool of mise's.
-  oldest-xcode:
-    runs-on: macos-26
-    timeout-minutes: 15
+  taps-27:
+    name: drag, iOS 27
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      IOS: "27."
     steps:
-      - *checkout
-      - run: xcodebuild build -scheme Shadowfax-Package -destination 'generic/platform=iOS' -quiet
-        env:
-          DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Choose the Xcode that .xcode-version names
+        run: echo "DEVELOPER_DIR=/Applications/Xcode_$(cat .xcode-version).app/Contents/Developer" >> "$GITHUB_ENV"
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.16
+      - run: mise run taps --sim "iPhone 17" --part drag27
+      - name: What the tests wrote down
+        if: always()
+        run: |
+          cd .build/taps
+          for folder in pictures*; do
+            jq -r '.[] | .testIdentifier as $test | .attachments[]
+              | select(.exportedFileName | endswith(".txt"))
+              | select(.suggestedHumanReadableName
+                  | (startswith("Debug description") or startswith("App UI hierarchy")) | not)
+              | "\($test)\t\(.suggestedHumanReadableName)\t\(.exportedFileName)"' "$folder/manifest.json" |
+              while IFS="$(printf '\t')" read -r test name file; do
+                echo "== $folder $test ${name%%_*}"
+                cat "$folder/$file"
+                echo
+              done
+          done
+      # XCUITest attaches the tree of the screen where a test fails: printed here, so that no result need be fetched.
+      - name: The screen where a test failed
+        if: always()
+        run: |
+          cd .build/taps
+          for folder in pictures*; do
+            jq -r '.[] | .testIdentifier as $test | .attachments[]
+              | select(.suggestedHumanReadableName | startswith("App UI hierarchy"))
+              | "\($test)\t\(.exportedFileName)"' "$folder/manifest.json" |
+              while IFS="$(printf '\t')" read -r test file; do
+                echo "== $folder $test"
+                cat "$folder/$file"
+                echo
+              done
+          done
+      - name: All 2 ran, on iOS 27
+        if: always()
+        run: |
+          for result in .build/taps/result.xcresult .build/taps/second.xcresult; do
+            [ -d "$result" ] || continue
+            summary=$(xcrun xcresulttool get test-results summary --path "$result")
+            echo "$summary" | jq -r '.devicesAndConfigurations[]
+              | "\(.device.deviceName): iOS \(.device.osVersion) (\(.device.osBuildNumber)), "
+                + "\(.passedTests) passed, \(.failedTests) failed, \(.skippedTests) skipped"'
+            echo "$summary" | jq -e --arg ios "$IOS" '.devicesAndConfigurations
+              | length > 0 and all(.[]; (.device.osVersion | startswith($ios)))' >/dev/null ||
+              { echo "::error::not on iOS $IOS"; exit 1; }
+          done
+          xcrun xcresulttool get test-results summary --path .build/taps/result.xcresult |
+            jq -e '.totalTestCount == 2' >/dev/null || { echo "::error::not 2 tests"; exit 1; }
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: drag-${{ github.job }}-${{ github.run_attempt }}
+          path: .build/taps
+          include-hidden-files: true # or nothing under .build is taken
+          if-no-files-found: error
+          retention-days: 7
 
-  # `needs` lists every job above, one a line: a job left out of it can fail and not be noticed.
-  # `always()`: without it a failed job would skip this one, and GitHub lets a skipped required check pass.
-  # tools/release.sh asks GitHub for this job as `ci-gate` and for this file as `ci.yml`: a new name for either stops
-  # every release.
+  # Never green: nothing of this branch goes to master.
   ci-gate:
-    needs:
-      - checks
-      - taps
-      - oldest-xcode
-    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every job ended in success
-        env:
-          NEEDS: ${{ toJSON(needs) }}
+      - name: A trial is not merged
         run: |
-          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          echo "$NEEDS" | jq -e 'length > 0 and all(.[]; .result == "success")' >/dev/null ||
-            { echo "::error::ci-gate: not every job ended in success"; exit 1; }
+          echo "::error::ci-gate: this branch is a trial of iOS 18 and is never merged"
+          exit 1

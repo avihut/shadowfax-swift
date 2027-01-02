@@ -1,6 +1,6 @@
 #!/bin/bash
 # Presses Trail Log's controls in a simulator, as a finger does (mise.toml, `taps`), from the repo's folder:
-#   taps.sh <simulator's name> [<part>, such as 1/3]
+#   taps.sh <simulator's name> [<part>, such as 1/4]
 # A test that fails runs once more, alone, once the others are done, with Trail Log installed anew. Green then, the run
 # is green and says so: `SECOND TRY:` in what it prints, and a warning on the run's page. Failed twice is failed, and a
 # crash of Trail Log fails the run at once. A test runner that never began is started once more, once. The run fails
@@ -260,6 +260,10 @@ sh tools/taps-record.sh "$log" "$out" $$ >/dev/null &
 recorder=$!
 trap after EXIT
 xcrun simctl bootstatus "$udid" -b >/dev/null
+# A fresh simulator lays iOS's introduction to its keyboard over the screen the first time a test types. This says
+# that it has been shown. The taps that type still put it away, and note that it came.
+xcrun simctl spawn "$udid" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true ||
+    echo "taps: the keyboard's introduction could not be marked as shown"
 # Start without the last run's Trail Log.
 xcrun simctl uninstall "$udid" com.example.traillog
 

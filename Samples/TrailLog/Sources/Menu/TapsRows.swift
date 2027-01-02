@@ -19,6 +19,17 @@
             host.menu = menu
         }
 
+        /// A file too large to pack at once, which takes no room on the disk, and one that carries a note the
+        /// system keeps beside a file, which must not travel with it.
+        func collect(into report: inout ReportDraft) {
+            if TapsSetup.hasLargePart {
+                report.add("Large file", TapsFiles.sparse(gigabytes: 3))
+            }
+            if TapsSetup.hasMarkedFile {
+                report.add("Marked file", TapsFiles.marked())
+            }
+        }
+
         var rows: some View {
             if TapsHearing.asked != nil {
                 Button("Take the focus") { TapsEar.current?.becomeFirstResponder() }
@@ -29,6 +40,9 @@
                 .accessibilityIdentifier("menu.closeAndTakeFocus")
                 Button("Put up a sheet in the app") { TapsAppSheet.shared.isUp = true }
                     .accessibilityIdentifier("menu.putUpSheet")
+            }
+            if TapsScroll.isAsked {
+                TapsScrollRows()
             }
             if TapsShare.isAsked {
                 TapsShareRow(menu: host.menu)
@@ -54,6 +68,14 @@
             }
             if TapsSetup.readsPasteboard {
                 TapsPasteRow()
+            }
+            if TapsSetup.canPaint {
+                Button("Paint the app") { TapsPaint.shared.isOn = true }
+                    .accessibilityIdentifier("menu.paint")
+            }
+            if TapsSetup.timesOpening {
+                LabeledContent("Reports at the opening", value: TapsStopwatch.said)
+                    .accessibilityIdentifier("menu.stopwatch")
             }
             if UserDefaults.standard.bool(forKey: "TrailLogCloseSteps") {
                 TapsCloseRows(host: { host.menu })

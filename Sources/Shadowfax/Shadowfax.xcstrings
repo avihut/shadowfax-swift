@@ -1,6 +1,114 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld parts, %@." : {
+      "comment" : "Under the parts of a report: how many, and their size.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld parts, %@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld חלקים, %@."
+          }
+        }
+      }
+    },
+    "1 part, %@." : {
+      "comment" : "Under the parts of a report, of one: its size.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 part, %@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חלק אחד, %@."
+          }
+        }
+      }
+    },
+    "“%@” couldn’t be read." : {
+      "comment" : "Under “Not sent”, where a part of the report can't be read any more: its title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” couldn’t be read."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן לקרוא את ״%@״."
+          }
+        }
+      }
+    },
+    "A picture of this screen, and what you add" : {
+      "comment" : "The smaller line of the menu's row that opens the composer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A picture of this screen, and what you add"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "צילום של המסך הזה, ומה שיתווסף אליו"
+          }
+        }
+      }
+    },
+    "As captured" : {
+      "comment" : "The picture of the screen as the composer took it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As captured"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המסך כפי שצולם"
+          }
+        }
+      }
+    },
+    "Back to the report" : {
+      "comment" : "Under “Not sent”, the button that goes back to the composer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to the report"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חזרה לדיווח"
+          }
+        }
+      }
+    },
     "Build" : {
       "comment" : "The app's build number, beside its value.",
       "extractionState" : "manual",
@@ -33,6 +141,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "גרסה ומכשיר"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "comment" : "The composer's close button, on an iOS before 26.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ביטול"
           }
         }
       }
@@ -127,6 +253,24 @@
         }
       }
     },
+    "Details" : {
+      "comment" : "The part that holds the text the app's code attached to a report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פרטים"
+          }
+        }
+      }
+    },
     "Done" : {
       "comment" : "Read by VoiceOver for the checkmark of an action that finished.",
       "extractionState" : "manual",
@@ -145,6 +289,42 @@
         }
       }
     },
+    "Done (button)" : {
+      "comment" : "The button after a report has gone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סיום"
+          }
+        }
+      }
+    },
+    "Getting this ready…" : {
+      "comment" : "On a part that is still being made, beside the spinner. Send waits for it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting this ready…"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בהכנה…"
+          }
+        }
+      }
+    },
     "iOS" : {
       "comment" : "The iOS version, beside its value.",
       "extractionState" : "manual",
@@ -159,6 +339,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iOS"
+          }
+        }
+      }
+    },
+    "It went through the share sheet." : {
+      "comment" : "Under “Report sent”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It went through the share sheet."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הדיווח עבר דרך חלון השיתוף."
           }
         }
       }
@@ -199,6 +397,24 @@
         }
       }
     },
+    "New report" : {
+      "comment" : "The composer's title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New report"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "דיווח חדש"
+          }
+        }
+      }
+    },
     "No rows yet" : {
       "comment" : "Heading of a menu that holds nothing.",
       "extractionState" : "manual",
@@ -217,6 +433,60 @@
         }
       }
     },
+    "Not sent" : {
+      "comment" : "The heading where the report couldn't be handed over.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא נשלח"
+          }
+        }
+      }
+    },
+    "Nothing leaves this phone until you tap Send." : {
+      "comment" : "Under the report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing leaves this phone until you tap Send."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שום דבר לא יוצא מהטלפון לפני לחיצה על ״שליחה״."
+          }
+        }
+      }
+    },
+    "Nothing was sent, and the report is still here." : {
+      "comment" : "Under “Not sent”.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was sent, and the report is still here."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שום דבר לא נשלח, והדיווח עדיין כאן."
+          }
+        }
+      }
+    },
     "OK" : {
       "comment" : "Puts away what was said about an action that ended with the menu closed.",
       "extractionState" : "manual",
@@ -231,6 +501,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "אישור"
+          }
+        }
+      }
+    },
+    "Open" : {
+      "comment" : "On a part with no text to show, the button that opens it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחה"
+          }
+        }
+      }
+    },
+    "Open %@" : {
+      "comment" : "Read by VoiceOver for a picture: opens it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחה: %@"
+          }
+        }
+      }
+    },
+    "Remove %@" : {
+      "comment" : "Read by VoiceOver for the button that removes a part.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסרה: %@"
+          }
+        }
+      }
+    },
+    "Report an issue" : {
+      "comment" : "The menu's row that opens the composer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report an issue"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "דיווח על בעיה"
+          }
+        }
+      }
+    },
+    "Report sent" : {
+      "comment" : "The heading once the report has been shared.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report sent"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הדיווח נשלח"
           }
         }
       }
@@ -285,6 +645,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "לאפס הכול?"
+          }
+        }
+      }
+    },
+    "Send" : {
+      "comment" : "The composer's button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שליחה"
+          }
+        }
+      }
+    },
+    "Sending" : {
+      "comment" : "The heading while the report is packed and handed over.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השליחה מתבצעת"
           }
         }
       }
@@ -397,6 +793,24 @@
         }
       }
     },
+    "The iPhone model (%@), %@ and the date go with it." : {
+      "comment" : "Under the report: what goes outside any part.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iPhone model (%@), %@ and the date go with it."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עם הדיווח נשלחים גם התאריך, דגם המכשיר (%@) וגרסת המערכת (%@)."
+          }
+        }
+      }
+    },
     "The menu’s switches go off, and the app resets what is its own." : {
       "comment" : "Under the question of the reset row.",
       "extractionState" : "manual",
@@ -415,6 +829,24 @@
         }
       }
     },
+    "There is nothing to send yet. Write a line." : {
+      "comment" : "In a report with no words and no part.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is nothing to send yet. Write a line."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין עדיין מה לשלוח. מספיקה שורה אחת."
+          }
+        }
+      }
+    },
     "This build opens the menu, and the app hasn’t put anything in it." : {
       "comment" : "Under the heading of a menu that holds nothing.",
       "extractionState" : "manual",
@@ -429,6 +861,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "הגרסה הזו פותחת את התפריט, אבל האפליקציה עדיין לא הוסיפה לו דבר."
+          }
+        }
+      }
+    },
+    "This couldn’t be made, so it won’t be sent." : {
+      "comment" : "In place of a part that failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This couldn’t be made, so it won’t be sent."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יצירת החלק הזה נכשלה, ולכן הוא לא יישלח."
+          }
+        }
+      }
+    },
+    "To" : {
+      "comment" : "Before the name of where the report goes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אל"
           }
         }
       }
@@ -465,6 +933,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "גרסה"
+          }
+        }
+      }
+    },
+    "What happened? What did you expect?" : {
+      "comment" : "In the empty field for the reporter's words.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What happened? What did you expect?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מה קרה? מה היה אמור לקרות?"
           }
         }
       }

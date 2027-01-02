@@ -81,9 +81,9 @@ extension XCTestCase {
         XCTAssertTrue(sheet.waitForExistence(timeout: 20))
         pause() // for the sheet to come to rest
         if #available(iOS 26, *) {
-            // It comes as a floating panel with no close button: a tap outside it closes it.
-            let outside = app.otherElements["PopoverDismissRegion"]
-            outside.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
+            // It comes as a floating panel with no close button: a tap outside it closes it. A point of the app's, and
+            // not of a "PopoverDismissRegion": one can be several screens large, and a point of it off the screen.
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
         } else {
             // It has a close button of its own, in the language of the app. The menu's says the same, and is not it.
             // shortcut: English and the two likely Hebrew words for it. The Hebrew tests were not run on iOS 18.
