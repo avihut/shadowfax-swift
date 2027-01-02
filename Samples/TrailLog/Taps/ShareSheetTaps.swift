@@ -81,10 +81,9 @@ extension ParityTaps {
     private func sharingByItself(_ meanwhile: Meanwhile) -> XCUIApplication {
         let app = launched("-TrailLogShareRow", "YES")
         openByShake(app)
-        let row = element(app, "menu.shareByItself")
-        scroll(app, to: row)
-        row.tap()
-        XCTAssertTrue(app.buttons["menu.shareByItself.stop"].waitForExistence(timeout: 10))
+        pressRow("menu.shareByItself", in: app)
+        // Its action is handed no progress, so the row has no Stop: while it runs it is a spinner by the row's id.
+        XCTAssertTrue(app.activityIndicators["menu.shareByItself"].waitForExistence(timeout: 10))
         if meanwhile != .menuUp {
             app.buttons["menu.close"].tap()
             XCTAssertTrue(app.buttons["menu.close"].waitForNonExistence(timeout: 20))
@@ -102,24 +101,25 @@ extension ParityTaps {
     private func launchedToExport() -> XCUIApplication {
         let app = launched("-TrailLogExportSeconds", "2")
         openByShake(app)
-        let export = element(app, "menu.export")
-        scroll(app, to: export)
-        export.tap()
+        pressRow("menu.export", in: app)
         return app
     }
 
-    /// The Files sheet's own buttons. They are another process's, so they are looked for by their words.
-    private func button(_ app: XCUIApplication, saying words: String) -> XCUIElement {
-        let button = app.buttons.matching(NSPredicate(format: "label == %@", words)).firstMatch
-        let isThere = button.waitForExistence(timeout: 30)
-        picture("save-to-files")
-        XCTAssertTrue(isThere, "no \(words) in Save to Files")
-        pause()
-        return button
+    /// Where an earlier test ended the app while the row's action ran, the row says so and is no button: its Try again
+    /// is pressed then.
+    private func pressRow(_ id: String, in app: XCUIApplication) {
+        let row = element(app, id)
+        scroll(app, to: row)
+        let retry = app.buttons["\(id).retry"]
+        if retry.exists {
+            retry.tap()
+        } else {
+            row.tap()
+        }
     }
 
     private func saveThere(_ app: XCUIApplication) {
-        let save = button(app, saying: "Save")
+        let save = saveInFiles(app)
         save.tap()
         XCTAssertTrue(save.waitForNonExistence(timeout: 30), "Save to Files is still up")
         closeShareSheetIfItStayed(app)
@@ -179,12 +179,33 @@ extension XCTestCase {
         save.tap()
     }
 
-    /// Backs out of Save to Files. On iOS 18 its first page has no Cancel: the page behind its Browse is tried, and
-    /// then the sheet is swiped down by its bar.
+    /// The Save of Save to Files, once it stands. Its buttons are another process's, so they are looked for by their
+    /// words.
+    func saveInFiles(_ app: XCUIApplication) -> XCUIElement {
+        let save = app.buttons.matching(NSPredicate(format: "label == 'Save'")).firstMatch
+        let stands = NSPredicate(format: "exists == true AND isHittable == true")
+        if !holds(stands, of: save, within: 20) {
+            // Files may open where a back-out left it, on its Browse page.
+            let folder = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'On My iPhone'"))
+                .firstMatch
+            if folder.exists {
+                folder.tap()
+            }
+            XCTAssertTrue(holds(stands, of: save, within: 20), "Save to Files did not come up")
+        }
+        pause()
+        picture("save-to-files")
+        return save
+    }
+
+    /// Backs out of Save to Files, by its Cancel. On iOS 18 its first page has none: the page behind its Browse is
+    /// tried, and then the sheet is swiped down by its bar.
     func cancelThere(_ app: XCUIApplication) {
-        let cancel = app.buttons.matching(NSPredicate(format: "label == 'Cancel'")).firstMatch
-        if !cancel.waitForExistence(timeout: 15) {
-            picture("save-to-files-without-cancel")
+        let save = saveInFiles(app)
+        // Not the composer's, which says the same before iOS 26.
+        let notTheComposers = NSPredicate(format: "label == 'Cancel' AND identifier != 'composer.cancel'")
+        let cancel = app.buttons.matching(notTheComposers).firstMatch
+        if !cancel.exists {
             let browse = app.buttons.matching(NSPredicate(format: "label == 'Browse'")).firstMatch
             if browse.exists {
                 browse.tap()
@@ -193,19 +214,20 @@ extension XCTestCase {
         if cancel.waitForExistence(timeout: 5) {
             pause()
             cancel.tap()
+            // On iOS 18 the Browse page has no Save, whose going would say it below.
+            XCTAssertTrue(cancel.waitForNonExistence(timeout: 10), "Save to Files is still up")
         } else {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.11)).press(
                 forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)),
             )
         }
+        XCTAssertTrue(save.waitForNonExistence(timeout: 10), "Save to Files is still up")
         pause()
         picture("after-the-back-out")
-        // A swipe that took the whole share sheet with it would be no back-out.
-        let isUp = app.otherElements["ActivityListView"].waitForExistence(timeout: 5)
-        if #available(iOS 26, *) {
-            XCTAssertTrue(isUp, "the share sheet went with Save to Files")
-        } else {
-            note("share-sheet-after-the-back-out", isUp ? "still up" : "gone")
-        }
+        // What took the whole share sheet with it would be no back-out.
+        XCTAssertTrue(
+            app.otherElements["ActivityListView"].waitForExistence(timeout: 5),
+            "the share sheet went with Save to Files",
+        )
     }
 }
