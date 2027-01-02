@@ -61,6 +61,27 @@ struct ReportDraftTests {
         #expect(swift.entries.map(\.value) == [.whole(1), .flag(true)])
     }
 
+    @Test func `a part keeps its title, and the name it is shown under only if it was given one`() {
+        var draft = ReportDraft()
+        let file = URL(filePath: "/nowhere/log.txt")
+        draft.add("A", ["smoothing": 4.5])
+        draft.add("B", "text")
+        draft.add("C", file)
+        draft.offer("D") { ["trips": 412] }
+        draft.offer("E") { "62 requests" }
+        draft.offer("F") { file }
+        draft.add("G", ["smoothing": 4.5], shownAs: "g")
+        draft.add("H", "text", shownAs: "h")
+        draft.add("I", file, shownAs: "i")
+        draft.offer("J", shownAs: "j") { ["trips": 412] }
+        draft.offer("K", shownAs: "k") { "62 requests" }
+        draft.offer("L", shownAs: "l") { file }
+
+        #expect(draft.parts.map(\.title) == ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"])
+        let shown = draft.parts.map { part in part.shownAs.map { String(localized: $0) } }
+        #expect(shown == [nil, nil, nil, nil, nil, nil, "g", "h", "i", "j", "k", "l"])
+    }
+
     @Test func `what is offered is not made until it is asked for`() async throws {
         var made = 0
         var draft = ReportDraft()

@@ -92,6 +92,13 @@ A trigger opens the menu or starts a report, extensions feed both, and a report 
 
 A shake is an extension that does only the second. A log reader does the first and the third. A crash catcher does the first three. An app’s sample data does only the first.
 
+**An extension is told when the menu opens and when it closes.** Two public requirements of `DebugExtension`, both empty by default:
+
+- `menuWillOpen()`: just before the menu comes up, on the main actor, with the app still as it was: before the keyboard is put away and before the menu’s window exists. The menu waits for it, so it has to be short.
+- `menuDidClose()`: the menu has left the screen, before what `close(then:)` was given runs.
+
+They are called in pairs. If no menu comes up after all (no window to open over, one is up already), neither is called, or both are: no extension may be left believing that the menu is open.
+
 **The parts, as products an app links**
 
 | Product | Holds | Leave it out and |
@@ -256,6 +263,8 @@ A trigger is anything that opens the menu or starts a report. The app lists the 
 - **It can be held off where it doesn’t belong.** An app may use the shake for something of its own on one screen. There the shake trigger stands down, and a long press can open the menu instead.
 - **The menu opens once,** over whatever is up: a sheet, an alert, a full-screen cover. A second trigger never stacks a second menu.
 - **The screen is captured the moment a trigger fires,** before anything of the package is drawn, so the picture shows the app.
+- **With the app live behind a low menu, it takes the picture again when “Report an issue” is pressed.** There the person goes on using the app with the menu up, and a picture from the opening would show a state that is long gone. The menu has a window of its own, so the app’s windows can be drawn without it, and it need not close first. It goes by the setting (`liveBehindLowest`), not by the height at that moment: they may have used it low and then pulled it up.
+- **`menu.report(…)` from code takes it at the call,** before anything of ours is drawn.
 - **A trigger that offers a report asks first.** It never sends by itself.
 
 An uncaught exception ends the app, so it arrives as “after a crash” with the exception’s name in the record. Not checked yet: how soon after a crash iOS hands its record to a TestFlight build.

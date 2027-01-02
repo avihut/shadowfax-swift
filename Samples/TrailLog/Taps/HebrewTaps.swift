@@ -147,6 +147,39 @@ extension HebrewTaps {
         XCTAssertTrue(says(paste, "staging.example.com"), paste.label)
     }
 
+    /// The composer: its parts under their Hebrew names, and the line with the model and the system in brackets.
+    func testTheComposerInHebrew() {
+        removeReportFolders()
+        let app = inHebrew()
+        openByShake(app)
+        pullUp(app, "ניפוי באגים")
+        let report = element(app, "menu.report")
+        scroll(app, to: report)
+        XCTAssertTrue(says(report, "דיווח על בעיה"), report.label)
+        report.tap()
+        let send = element(app, "composer.send")
+        XCTAssertTrue(send.waitForExistence(timeout: 20))
+        pause() // for the sheet to come to rest, and the parts to be made
+        XCTAssertTrue(app.navigationBars["דיווח חדש"].exists)
+        XCTAssertTrue(app.staticTexts["המסך כפי שצולם"].exists, "the picture's title, with no marks for VoiceOver")
+        checkThePicture(app)
+        picture("hebrew-composer")
+
+        let footer = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'דגם המכשיר ('")).firstMatch
+        for _ in 1 ... 6 where !(footer.exists && isClear(footer, in: app)) {
+            app.swipeUp(velocity: .slow)
+        }
+        // Foundation sets each value of a Hebrew line apart, and the package writes no marks of its own: one pair round
+        // the size, one round the model and one round the system with its version. A number has none.
+        let line = footer.label
+        XCTAssertEqual(line.unicodeScalars.count { $0 == "\u{2068}" }, 3, line)
+        XCTAssertEqual(line.unicodeScalars.count { $0 == "\u{2069}" }, 3, line)
+        XCTAssertFalse(line.contains("\u{2068}\u{2068}"), line)
+        XCTAssertTrue(line.contains("\u{2068}iOS "), line)
+        pause()
+        picture("hebrew-composer-footer")
+    }
+
     /// Trail Log in Hebrew with the menu up or about to be shaken up.
     private func inHebrew(_ arguments: String...) -> XCUIApplication {
         let app = XCUIApplication()

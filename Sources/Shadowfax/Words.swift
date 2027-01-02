@@ -19,7 +19,7 @@ package enum Language: String, CaseIterable, Sendable {
     }
 
     /// Whether the app runs in a language that reads right to left, one the package speaks or not.
-    static let appReadsRightToLeft = readsRightToLeft(Bundle.main.preferredLocalizations)
+    package static let appReadsRightToLeft = readsRightToLeft(Bundle.main.preferredLocalizations)
 
     static func readsRightToLeft(_ localizations: [String]) -> Bool {
         localizations.first.map { Locale.Language(identifier: $0).characterDirection == .rightToLeft } ?? false

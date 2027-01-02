@@ -153,7 +153,7 @@ Your store build does not have the package, so every line that names something o
 
 **The menu**
 
-- With no heights given, a menu of four rows or fewer comes up at half the screen and can be dragged to full. A longer one comes up full, and so does every menu at an accessibility text size.
+- With no heights given, a menu of four rows or fewer comes up at half the screen and can be dragged to full. A longer one comes up full, and so does every menu at an accessibility text size. “Report an issue”, which `Reports()` of `ShadowfaxReports` adds, is a row too: a menu of four rows then comes up full, unless your app names its heights.
 - The sheet has its own close button, so a "Done" button of yours is not moved.
 - With several windows, as on an iPad, it opens in the one that was attached or updated last, not the one in front.
 - Your UI tests find the package’s own controls by these identifiers: `menu.close`; for an `ActionRow` with the id `menu.export`, that id, and it with `.confirm`, `.stop`, `.progress`, `.share` or `.retry` after it; over the app, `menu.export.alert.ok` and `menu.export.alert.share`; `<id>.value` for the value a `SliderRow` shows; `menu.slowAnimations`; of `BuildInfo`, `menu.build.version`, `.number`, `.model` and `.system` for its four values, and `menu.build.copy`; `menu.reset` and `menu.reset.confirm` for the row of `ResetEverything`; and `menu.copy` for the item a long press on a `.copies(_:)` row offers.

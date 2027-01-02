@@ -4,7 +4,7 @@ import Shadowfax
 @testable import ShadowfaxReports
 import Testing
 
-private struct Listing: Decodable {
+struct Listing: Decodable {
     struct Entry: Decodable {
         let title: String
         let kind: String
@@ -23,7 +23,7 @@ private struct Listing: Decodable {
 }
 
 /// A report that was packed and then opened with the system's own unzip.
-private struct Opened {
+struct Opened {
     let folder: URL
     let listing: Listing
 
@@ -43,7 +43,7 @@ private struct Opened {
 }
 
 /// The smallest PNG there is: one pixel.
-private let onePixel = Data(
+let onePixel = Data(
     base64Encoded:
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
 )!
@@ -277,8 +277,10 @@ struct ReportArchiveTests {
         // Discarded after it was packed.
         let (assembly, _) = try await fullReport(in: scratch)
         _ = try await assembly.archive(message: "m", date: day)
-        #expect(files(under: assembly.folder).contains("report-20261231T094105Z.zip"))
-        #expect(!files(under: assembly.folder).contains { $0.hasPrefix("report-20261231T094105Z/") })
+        // The zip, in the packing's own folder, and beside it only the parts that were made.
+        let packed = files(under: assembly.folder).filter { !$0.hasPrefix("made/") }
+        #expect(packed.count == 1)
+        #expect(packed.allSatisfy { $0.hasSuffix("/report-20261231T094105Z.zip") })
         assembly.discard()
         #expect(try FileManager.default.contentsOfDirectory(atPath: reports.path).isEmpty)
 
@@ -301,12 +303,13 @@ struct ReportArchiveTests {
         defer { try? FileManager.default.removeItem(at: scratch) }
         for drop in [false, true] {
             var assembly: ReportAssembly?
+            var late: Task<Void, Never>?
             var draft = ReportDraft()
             draft.offer("Slow") { () -> String in
                 if drop {
                     assembly?.discard()
                 } else {
-                    assembly?.remove(1)
+                    late = assembly?.remove(1)
                 }
                 return "too late"
             }
@@ -314,12 +317,73 @@ struct ReportArchiveTests {
             let made = try #require(assembly)
             // After a discard there is nowhere to write to, so it may throw.
             try? await made.make(1)
+            await late?.value
             #expect(made.items.allSatisfy { $0.state.made == nil })
             #expect(files(under: made.folder).isEmpty)
             if drop {
                 #expect(!FileManager.default.fileExists(atPath: made.folder.path))
             }
         }
+    }
+}
+
+/// Packing while something else goes on: a cancel, a second packing, a part asked for again.
+@MainActor
+struct ReportPackingTests {
+    @Test func `a packing that is cancelled leaves nothing, not even a folder`() async throws {
+        let scratch = try scratchFolder()
+        defer { try? FileManager.default.removeItem(at: scratch) }
+        let (assembly, _) = try await fullReport(in: scratch)
+
+        let packing = Task { try await assembly.archive(message: "m", date: day) }
+        packing.cancel()
+
+        await #expect(throws: CancellationError.self) { try await packing.value }
+        #expect(try FileManager.default.contentsOfDirectory(atPath: assembly.folder.path) == ["made"])
+    }
+
+    @Test func `two packings of the same second don't touch each other`() async throws {
+        let scratch = try scratchFolder()
+        defer { try? FileManager.default.removeItem(at: scratch) }
+        let (assembly, _) = try await fullReport(in: scratch)
+
+        async let first = assembly.archive(message: "first", date: day)
+        async let second = assembly.archive(message: "second", date: day)
+        let (one, two) = try await (first, second)
+
+        #expect(one.archive != two.archive)
+        #expect(try Opened(one, into: scratch).listing.message == "first")
+        #expect(try Opened(two, into: scratch).listing.message == "second")
+        #expect(try Opened(two, into: scratch).listing.parts.count == 5)
+    }
+
+    @Test func `a part asked for again while it is still being made takes the newer answer`() async throws {
+        struct Refused: Error {}
+        let scratch = try scratchFolder()
+        defer { try? FileManager.default.removeItem(at: scratch) }
+        var waiting: [CheckedContinuation<String, any Error>] = []
+        var draft = ReportDraft()
+        draft.offer("Slow") { () -> String in
+            try await withCheckedThrowingContinuation { waiting.append($0) }
+        }
+        let assembly = try ReportAssembly(draft, in: scratch)
+
+        let first = Task { try? await assembly.make(1) }
+        while waiting.count < 1 {
+            await Task.yield()
+        }
+        assembly.remove(1)
+        let second = Task { try? await assembly.make(1) }
+        while waiting.count < 2 {
+            await Task.yield()
+        }
+        waiting[0].resume(throwing: Refused())
+        await first.value
+        #expect(!assembly.items[0].state.isFailed)
+        waiting[1].resume(returning: "the second")
+        await second.value
+
+        #expect(assembly.items[0].state.made?.size == 10)
     }
 
     @Test func `packing again after a failed send gives the same report`() async throws {

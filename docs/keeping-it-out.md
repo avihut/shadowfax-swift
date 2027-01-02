@@ -154,7 +154,7 @@ targets:
 
 The flag and the linker flag go together. With the flag alone, the build fails to link. With the linker flag alone, the store build holds the package, and the check says so.
 
-Each further product you use has its own object file, named after it, and its own place in **Other Linker Flags**. A product that stands on another of the package's needs that one's too: the ready-made diagnostics, `ShadowfaxDiagnostics`, stand on the core, so an app that uses them names both object files.
+Each further product you use has its own object file, named after it, and its own place in **Other Linker Flags**. A product that stands on another of the package's needs that one's too: the ready-made diagnostics, `ShadowfaxDiagnostics`, and reporting, `ShadowfaxReports`, each stand on the core, so an app that uses one names its object file beside the core's.
 
 ```yaml
     dependencies:
@@ -171,7 +171,9 @@ Each further product you use has its own object file, named after it, and its ow
           OTHER_LDFLAGS: $(inherited) "$(BUILT_PRODUCTS_DIR)/Shadowfax.o" "$(BUILT_PRODUCTS_DIR)/ShadowfaxDiagnostics.o"
 ```
 
-In Xcode, add each of the two under **Target Dependencies**, and each object file to **Other Linker Flags**. In the ways 1 and 3, an app simply adds the further product to the target that links the package.
+Reporting is added the same way: the product `ShadowfaxReports` with `link: false`, and `"$(BUILT_PRODUCTS_DIR)/ShadowfaxReports.o"` beside the others.
+
+In Xcode, add each product under **Target Dependencies**, and each object file to **Other Linker Flags**. In the ways 1 and 3, an app simply adds the further product to the target that links the package.
 
 **For TestFlight, archive with `Beta`**: give `xcodebuild archive` `-configuration Beta`, or make a second scheme whose **Archive** uses it, so that your own stays on `Release` (**Product ▸ Scheme ▸ Edit Scheme… ▸ Duplicate Scheme**). Archive for the store with `Release`. **Never submit a `Beta` build to the App Store.** It has the package in it, and in App Store Connect choosing it for a release is one click.
 
