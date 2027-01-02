@@ -36,9 +36,10 @@ public struct ActionEnding: Sendable {
     ///
     /// - Parameters:
     ///   - file: A file, by its full path. The row offers to share it.
-    ///   - removingAfterwards: The package removes the file once its share sheet closes, or when the action finishes
-    ///     it after Stop. Say true only for a file made for this one time, such as a copy in the temporary folder,
-    ///     and never for the app's own data or a document of the person's. A folder is never removed.
+    ///   - removingAfterwards: The package removes the file once the system says that its share sheet is done with it,
+    ///     or when the action finishes it after Stop. Where the system never says so, the file stays. Say true only for
+    ///     a file made for this one time, such as a copy in the temporary folder, and never for the app's own data or a
+    ///     document of the person's. A folder is never removed.
     ///   - missing: The names of what was left out, shown as they are given. None, and all of it is there.
     public static func done(file: URL, removingAfterwards: Bool = false, missing: [String] = []) -> ActionEnding {
         ActionEnding(file: file, removingAfterwards: removingAfterwards, missing: missing)

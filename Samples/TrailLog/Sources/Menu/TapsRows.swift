@@ -41,6 +41,9 @@
                 Button("Put up a sheet in the app") { TapsAppSheet.shared.isUp = true }
                     .accessibilityIdentifier("menu.putUpSheet")
             }
+            if TapsShare.isAsked {
+                TapsShareRow(menu: host.menu)
+            }
             if TapsSetup.hasData {
                 TapsDataRow()
             }
@@ -70,6 +73,9 @@
             if TapsSetup.timesOpening {
                 LabeledContent("Reports at the opening", value: TapsStopwatch.said)
                     .accessibilityIdentifier("menu.stopwatch")
+            }
+            if UserDefaults.standard.bool(forKey: "TrailLogCloseSteps") {
+                TapsCloseRows(host: { host.menu })
             }
             if TapsSetup.canTurnDark {
                 Button("Turn dark") { TapsScheme.shared.isDark = true }

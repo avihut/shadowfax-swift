@@ -88,8 +88,7 @@
             let end = ShareEnd()
             sheet.gone = { [weak top, weak sheet] in
                 // A turn later: what the handler is told of the same end comes first, and a screen that took the
-                // sheet's
-                // place is there. The sheet itself, still on its way out, is not another.
+                // sheet's place is there. The sheet itself, still on its way out, is not another.
                 Task {
                     let shown = top?.presentedViewController
                     end.sheetWent(showingAnother: shown != nil && shown !== sheet)

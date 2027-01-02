@@ -189,7 +189,8 @@
             for controller in [sheet] + sheet.putUp where controller.isBeingPresented || controller.isBeingDismissed {
                 guard let transition = controller.transitionCoordinator else { continue }
                 departure.wait { done in
-                    // An animation of nothing, and not nil: what UIKit answers is about queueing one.
+                    // What UIKit answers is about the animations, not the completion, which comes at NO too: seen on
+                    // iOS 18.6, with an animation of nothing handed over, as here.
                     transition.animate(alongsideTransition: { _ in }, completion: { _ in done() })
                 } then: { [weak self] in
                     self?.close()
@@ -312,19 +313,44 @@
 final class Departure {
     /// Takes the menu off the screen and tells it. Nil once it has.
     var steps: (() -> Void)?
+    private let limit: @MainActor () async -> Void
+    /// There only while a close waits.
+    private var limited: Task<Void, Never>?
+
+    /// - Parameter limit: Returns when a wait has lasted long enough, or when it is cancelled.
+    init(limit: @escaping @MainActor () async -> Void = { try? await Task.sleep(for: .seconds(2)) }) {
+        self.limit = limit
+    }
 
     func leave() {
+        stopWaiting()
         let steps = steps
         self.steps = nil
         steps?()
     }
 
-    /// For a close that has to wait. `queue` is UIKit's `animate(alongsideTransition:completion:)` on what is still
-    /// on its way, and `again` closes once that has ended. At NO the completion may come or not, so nothing waits
-    /// for it: the menu leaves now, and one that does come finds it gone.
-    func wait(_ queue: (@escaping @Sendable () -> Void) -> Bool, then again: @escaping @MainActor () -> Void) {
-        if !queue({ Task { @MainActor in again() } }) {
-            leave()
+    /// For a close that has to wait. `queue` hands UIKit a completion for what is still on its way, and `again` closes
+    /// once that has ended. Beside it stands one limit, so that a completion that never came couldn't leave the menu
+    /// up with what was to run after it never run. Whichever comes first closes.
+    func wait(_ queue: (@escaping @Sendable () -> Void) -> Void, then again: @escaping @MainActor () -> Void) {
+        if limited == nil {
+            limited = Task {
+                await limit()
+                if !Task.isCancelled {
+                    leave()
+                }
+            }
         }
+        queue {
+            Task { @MainActor in
+                self.stopWaiting()
+                again()
+            }
+        }
+    }
+
+    private func stopWaiting() {
+        limited?.cancel()
+        limited = nil
     }
 }

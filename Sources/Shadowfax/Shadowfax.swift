@@ -120,11 +120,11 @@ public final class Shadowfax {
     /// menu.close { appState.startOver() }
     /// ```
     ///
-    /// A question or a sheet of a row's that is still closing finishes first, where UIKit agrees to wait for it. Where
-    /// it doesn't, the menu goes at once and cuts it off. The menu's own sheet closes before `then` runs. With no
-    /// menu up, `then` runs before this returns. It is kept by the menu, not by the row that asked, so it runs though
-    /// the row is gone by then. An ``ActionRow`` whose action asked for the close shows nothing of that run at the
-    /// next opening, unless it ended in a failure or in a file.
+    /// A question or a sheet of a row's that is still closing finishes first, and so does the menu's own sheet. If
+    /// iOS gives no word of the first within two seconds, the menu closes all the same. With no menu up, `then` runs
+    /// before this returns. It is kept by the menu, not by the row that asked, so it runs though the row is gone by
+    /// then. An ``ActionRow`` whose action asked for the close shows nothing of that run at the next opening, unless
+    /// it ended in a failure or in a file.
     ///
     /// A text field or another first responder that the menu took the focus from has it back before `then` runs, so
     /// `then` may give it to another, or take it away.

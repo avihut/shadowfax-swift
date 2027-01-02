@@ -244,8 +244,7 @@ extension ParityTaps {
     /// Each closes the menu and then makes the app's screens anew: from a question that is still closing, and from a
     /// sheet of a row's that is.
     func testTheMenuClosesAndThenTheAppStartsItsScreensOver() {
-        let app = launched("-TrailLogNotesAnswer", "YES")
-        let answer = app.buttons["trips.answer"]
+        let app = launched()
         for way in ["question", "sheet"] {
             app.buttons["trips.row.3"].tap()
             XCTAssertTrue(app.navigationBars["Quillwort Marsh"].waitForExistence(timeout: 5))
@@ -270,9 +269,6 @@ extension ParityTaps {
             XCTAssertTrue(app.buttons["menu.close"].waitForNonExistence(timeout: 10), way)
             XCTAssertTrue(app.navigationBars["Trips"].waitForExistence(timeout: 10), way)
             picture("started-over-from-a-\(way)")
-            // What UIKit answered the menu so far. It is noted, not held to anything.
-            answer.tap()
-            note("uikit-answer-after-the-\(way)", answer.label)
         }
         // The app is all there after it: its button opens the menu again.
         app.buttons["trips.openTools"].tap()

@@ -39,29 +39,91 @@ import Foundation
             below?.makeKey()
         }
     }
+
+    /// The system's sheet, which says that it has left the screen: its handler may not be called then.
+    final class SharedSheet: UIActivityViewController {
+        var gone: (@MainActor () -> Void)?
+
+        override func viewDidDisappear(_ animated: Bool) {
+            super.viewDidDisappear(animated)
+            // Not where a chosen action's own screen has only covered it.
+            if isBeingDismissed || presentingViewController == nil {
+                gone?()
+            }
+        }
+    }
 #endif
+
+/// The end of a share sheet. The window and the file are two things. The window goes once the sheet has gone,
+/// whatever UIKit says. `closed`, which may delete the file, runs only on an end that UIKit has told of, since an
+/// action may go on reading the file after the sheet has gone: in doubt the file stays.
+@MainActor
+final class ShareEnd {
+    /// Each is nil once it has run.
+    private var removeWindow: (@MainActor () -> Void)?
+    private var closed: (@MainActor () -> Void)?
+
+    init(removeWindow: @escaping @MainActor () -> Void, closed: @escaping @MainActor () -> Void) {
+        self.removeWindow = removeWindow
+        self.closed = closed
+    }
+
+    /// What UIKit's handler was told.
+    ///
+    /// - Returns: Whether it was a back-out from an action, with the sheet still up: nothing has ended, and the
+    ///   handler is to be set again.
+    func told(chose: Bool, completed: Bool, isUp: Bool) -> Bool {
+        if chose, !completed, isUp {
+            return true
+        }
+        let closed = closed
+        self.closed = nil
+        closed?()
+        takeWindow()
+        return false
+    }
+
+    /// The sheet has left the screen.
+    ///
+    /// - Parameter showingAnother: Whether the window's root shows another screen by then. An action may take the
+    ///   sheet away to show its own from there: the window stays until UIKit tells of the end.
+    func sheetWent(showingAnother: Bool) {
+        if !showingAnother {
+            takeWindow()
+        }
+    }
+
+    private func takeWindow() {
+        let removeWindow = removeWindow
+        self.removeWindow = nil
+        removeWindow?()
+    }
+}
 
 /// The system's share sheet for one file, over whatever is up.
 @MainActor
 enum ShareSheet {
     /// False when there is nothing to show it from, or no file.
     ///
-    /// - Parameter closed: Run when the sheet is gone, whether or not anything was done with the file.
+    /// - Parameter closed: Run once UIKit tells of the sheet's end, whether or not anything was done with the file.
+    ///   Where it never tells, this is never run.
     static func show(_ file: URL, closed: @escaping @MainActor () -> Void) -> Bool {
         #if canImport(UIKit)
             let root = UIViewController()
             guard file.isFileURL, FileManager.default.fileExists(atPath: file.path(percentEncoded: false)),
                   let window = OverWindow.make(root: root)
             else { return false }
-            let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
-            sheet.completionWithItemsHandler = { [weak sheet] activity, completed, _, _ in
-                // Backing out of a chosen action leaves the sheet up.
-                if !completed, activity != nil, sheet?.presentingViewController != nil {
-                    return
+            let sheet = SharedSheet(activityItems: [file], applicationActivities: nil)
+            let end = ShareEnd(removeWindow: { window.remove() }, closed: closed)
+            sheet.gone = { [weak sheet, weak root] in
+                // Asked a turn later, when a screen that took the sheet's place is there. The sheet itself, still on
+                // its way out, is not another.
+                Task {
+                    let shown = root?.presentedViewController
+                    end.sheetWent(showingAnother: shown != nil && shown !== sheet)
                 }
-                closed()
-                window.remove()
             }
+            listen(to: sheet, for: end)
             // An iPad shows it as a popover, which needs a place to point from.
             sheet.popoverPresentationController?.sourceView = root.view
             sheet.popoverPresentationController?.sourceRect = CGRect(
@@ -74,6 +136,20 @@ enum ShareSheet {
             return false
         #endif
     }
+
+    #if canImport(UIKit)
+        /// By UIKit's header the handler is "set to nil after activity performs or view controller is dismissed". So
+        /// after a back-out it is set again, for the sheet's next end to have one to call: at once, and on the next
+        /// turn too, in case UIKit clears it as this one returns.
+        private static func listen(to sheet: UIActivityViewController, for end: ShareEnd) {
+            sheet.completionWithItemsHandler = { [weak sheet] activity, completed, _, _ in
+                let isUp = sheet?.presentingViewController != nil
+                guard end.told(chose: activity != nil, completed: completed, isUp: isUp), let sheet else { return }
+                listen(to: sheet, for: end)
+                Task { listen(to: sheet, for: end) }
+            }
+        }
+    #endif
 }
 
 /// An ending, said over the app when the menu that would show it is gone.

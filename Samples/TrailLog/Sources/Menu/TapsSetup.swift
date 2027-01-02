@@ -19,7 +19,7 @@
     /// while something is scrolled, and offers the long menu's rows in a plain list of the app's own to compare.
     /// `-TrailLogFlatSlider YES` adds a slider with a range of no length, and `-TrailLogGlide YES` a square that
     /// crosses the trips by an animation of the app's own. `-TrailLogHebrew YES` adds rows for the Hebrew pictures.
-    /// `TapsMends.swift`, `TapsReports.swift`, `TapsFocus.swift` and `TapsTransition.swift` hold more.
+    /// `TapsMends.swift`, `TapsReports.swift` and `TapsFocus.swift` hold more.
     struct TapsSetup: ViewModifier {
         static var hasNoShake: Bool {
             UserDefaults.standard.bool(forKey: "TrailLogNoShake")
