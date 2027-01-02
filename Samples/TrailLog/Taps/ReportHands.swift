@@ -15,6 +15,33 @@ extension ReportTaps {
         checkThePicture(app)
     }
 
+    /// Of the windows Trail Log says it has, by class: those that weren't there at launch and aren't iOS's for the
+    /// keyboard. One of the package's is among them, as is a class nobody knows.
+    func strangers(among windows: String, atLaunch: String) -> [String] {
+        func names(_ lines: String) -> [String] {
+            lines.split(separator: "\n").map { $0.replacingOccurrences(of: " (hidden)", with: "") }
+        }
+        var left = names(windows)
+        for known in names(atLaunch) {
+            if let at = left.firstIndex(of: known) {
+                left.remove(at: at)
+            }
+        }
+        return left.filter { !["UITextEffectsWindow", "UIRemoteKeyboardWindow"].contains($0) }
+    }
+
+    /// The run's notes keep every window by its class, at launch, with the composer up and after it, green or red.
+    func expectNoStrangeWindow(atLaunch: String, composerUp up: String) {
+        var left = windowClasses() ?? "no answer"
+        for _ in 1 ... 5 where !strangers(among: left, atLaunch: atLaunch).isEmpty {
+            pause()
+            left = windowClasses() ?? "no answer"
+        }
+        note("windows-of-the-report", "at launch:\n\(atLaunch)\ncomposer up:\n\(up)\nafter Done:\n\(left)")
+        XCTAssertNotEqual(left, "no answer")
+        XCTAssertEqual(strangers(among: left, atLaunch: atLaunch), [], "a window is left behind")
+    }
+
     /// Send is off while a part is still being made.
     func send(_ app: XCUIApplication) {
         let send = element(app, "composer.send")

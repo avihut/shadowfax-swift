@@ -161,7 +161,8 @@ extension XCTestCase {
     /// The share sheet may go by itself after an action, and if it hasn't, the person closes it.
     func closeShareSheetIfItStayed(_ app: XCUIApplication) {
         pause()
-        if app.otherElements["ActivityListView"].exists {
+        // One on its way out still exists, and would be gone by the time it was to be closed.
+        if !app.otherElements["ActivityListView"].waitForNonExistence(timeout: 5) {
             closeShareSheet(app)
         }
         pause()
