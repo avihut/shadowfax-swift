@@ -172,8 +172,11 @@ extension XCTestCase {
         XCTAssertTrue(sheet.waitForExistence(timeout: 30))
         pause()
         let save = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Save to Files'")).firstMatch
-        for _ in 1 ... 4 where !(save.exists && save.isHittable) {
-            sheet.swipeUp()
+        // Wait before any swipe: a sheet still settling says no to hittable, and XCUITest refuses a swipe on it.
+        if !holds(NSPredicate(format: "exists == true AND isHittable == true"), of: save, within: 15) {
+            for _ in 1 ... 4 where !(save.exists && save.isHittable) {
+                sheet.swipeUp()
+            }
         }
         XCTAssertTrue(save.waitForExistence(timeout: 10), "no Save to Files in the share sheet")
         save.tap()
