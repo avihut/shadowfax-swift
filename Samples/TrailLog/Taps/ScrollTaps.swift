@@ -112,22 +112,24 @@ extension ScrollTaps {
 }
 
 @MainActor
-extension ReportTaps {
-    /// The control for `ScrollTaps`: on iOS 18 the same drag from a card of the composer opens it, which is what
-    /// shows that the drag can press.
-    func testTheSameDragFromACardInTheComposerOpensItOnIOS18() throws {
-        // shortcut: it stands on a fault of the composer's own. Once that is mended, the control has to move to a
-        // button of Trail Log's own in a sheet's scroll view.
+extension ScrollTaps {
+    /// The control: the same drag from a button in a sheet's scroll view presses it on iOS 18, which is what shows
+    /// that the tests above would have seen a press.
+    func testTheSameDragPressesAButtonInASheetsScrollViewOnIOS18() throws {
         if #available(iOS 26, *) {
             throw XCTSkip("the fault is iOS 18's own")
         }
-        let app = launched("-TrailLogMarkedFile", "YES")
-        openComposer(app)
-        type("abc", into: element(app, "composer.words"), of: app) // with the keyboard up there is a page to scroll
-        dragUp(app, from: reveal(element(app, "composer.part.3.open"), in: app))
-        let opened = app.navigationBars.buttons["New report"].exists
-        note("scroll-control", "the same drag from a card in the composer \(opened ? "opened" : "did not open") it")
+        let app = launched("-TrailLogScrollSheet", "YES")
+        let card = app.buttons["scrollPage.card"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        pause() // for the sheet to come to rest
+        let pressed = app.staticTexts["scrollPage.pressed"]
+        XCTAssertEqual(pressed.label, "Pressed 0")
+        let top = pressed.frame.minY
+        dragUp(app, from: card)
+        let moved = Int(top - pressed.frame.minY)
+        note("scroll-control", "from a button in a sheet: the page moved \(moved) points; \(pressed.label)")
         picture("scroll-control")
-        XCTAssertTrue(opened, "the drag didn't press, so ScrollTaps shows nothing")
+        XCTAssertEqual(pressed.label, "Pressed 1", "the drag didn't press, so the tests above show nothing")
     }
 }

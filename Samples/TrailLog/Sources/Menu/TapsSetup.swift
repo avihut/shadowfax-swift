@@ -110,6 +110,7 @@
                 // The app's own light or dark, which `menu.turnDark` changes while the menu is up.
                 .preferredColorScheme(TapsScheme.shared.isDark ? .dark : nil)
                 .tapsForReports()
+                .tapsForScrolling()
                 .overlay(alignment: .bottomLeading) { corner }
                 .overlay(alignment: .leading) { TapsFocusCorner() }
                 .onAppear {

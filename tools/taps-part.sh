@@ -19,7 +19,6 @@ die() {
 # TRIAL: `scroll` is ScrollTaps and its control in the composer.
 if [ "$1" = scroll ]; then
     echo "-only-testing:TrailLogTaps/ScrollTaps"
-    echo "-only-testing:TrailLogTaps/ReportTaps/testTheSameDragFromACardInTheComposerOpensItOnIOS18"
     exit 0
 fi
 part=${1%/*}
