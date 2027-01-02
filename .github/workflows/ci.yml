@@ -1,4 +1,4 @@
-# A TRIAL THAT IS NEVER MERGED: V1.15's share and close tests, on iOS 18.6 and on 27, side by side.
+# A TRIAL THAT IS NEVER MERGED: the composer's picture and share sheet tests, on iOS 18.6.
 # `ci-gate` fails whatever happens, so that this cannot land by mistake.
 name: CI
 
@@ -14,11 +14,11 @@ concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
-# macos-15 is a plain, free label, and its image has iOS 18.5 and 18.6 built in; xcode-27 is the gate's own.
+# macos-15 is a plain, free label, and its image has iOS 18.5 and 18.6 built in.
 # Never a -large or -xlarge one: a larger runner is billed, public repo or not.
 jobs:
   taps-18:
-    name: nine, iOS 18.6
+    name: report, iOS 18.6
     runs-on: macos-15
     timeout-minutes: 45
     env:
@@ -32,7 +32,7 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.12.16
-      - run: mise run taps --sim "iPhone 16" --part nine
+      - run: mise run taps --sim "iPhone 16" --part report7
         env:
           SIM_IOS_MAX: "18.6"
           SIM_TYPE: iPhone-16
@@ -51,7 +51,7 @@ jobs:
                 echo
               done
           done
-      - name: All nine ran, on iOS 18.6
+      - name: All seven ran, on iOS 18.6
         if: always()
         run: |
           for result in .build/taps/result.xcresult .build/taps/second.xcresult; do
@@ -65,66 +65,11 @@ jobs:
               { echo "::error::not on iOS $IOS"; exit 1; }
           done
           xcrun xcresulttool get test-results summary --path .build/taps/result.xcresult |
-            jq -e '.totalTestCount == 9' >/dev/null || { echo "::error::not nine tests"; exit 1; }
+            jq -e '.totalTestCount == 7' >/dev/null || { echo "::error::not seven tests"; exit 1; }
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: nine-${{ github.job }}-${{ github.run_attempt }}
-          path: .build/taps
-          include-hidden-files: true # or nothing under .build is taken
-          if-no-files-found: error
-          retention-days: 7
-
-  taps-27:
-    name: nine, iOS 27
-    runs-on: xcode-27
-    timeout-minutes: 45
-    env:
-      IOS: "27."
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Choose the Xcode that .xcode-version names
-        run: echo "DEVELOPER_DIR=/Applications/Xcode_$(cat .xcode-version).app/Contents/Developer" >> "$GITHUB_ENV"
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          version: 2026.12.16
-      - run: mise run taps --sim "iPhone 17" --part nine
-      # XCUITest attaches the tree of the screen where a test fails: printed here, so that no result need be fetched.
-      - name: The screen where a test failed
-        if: always()
-        run: |
-          cd .build/taps
-          for folder in pictures*; do
-            jq -r '.[] | .testIdentifier as $test | .attachments[]
-              | select(.suggestedHumanReadableName | startswith("App UI hierarchy"))
-              | "\($test) \(.exportedFileName)"' "$folder/manifest.json" |
-              while read -r test file; do
-                echo "== $folder $test"
-                cat "$folder/$file"
-                echo
-              done
-          done
-      - name: All nine ran, on iOS 27
-        if: always()
-        run: |
-          for result in .build/taps/result.xcresult .build/taps/second.xcresult; do
-            [ -d "$result" ] || continue
-            summary=$(xcrun xcresulttool get test-results summary --path "$result")
-            echo "$summary" | jq -r '.devicesAndConfigurations[]
-              | "\(.device.deviceName): iOS \(.device.osVersion) (\(.device.osBuildNumber)), "
-                + "\(.passedTests) passed, \(.failedTests) failed, \(.skippedTests) skipped"'
-            echo "$summary" | jq -e --arg ios "$IOS" '.devicesAndConfigurations
-              | length > 0 and all(.[]; (.device.osVersion | startswith($ios)))' >/dev/null ||
-              { echo "::error::not on iOS $IOS"; exit 1; }
-          done
-          xcrun xcresulttool get test-results summary --path .build/taps/result.xcresult |
-            jq -e '.totalTestCount == 9' >/dev/null || { echo "::error::not nine tests"; exit 1; }
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: nine-${{ github.job }}-${{ github.run_attempt }}
+          name: report-${{ github.job }}-${{ github.run_attempt }}
           path: .build/taps
           include-hidden-files: true # or nothing under .build is taken
           if-no-files-found: error

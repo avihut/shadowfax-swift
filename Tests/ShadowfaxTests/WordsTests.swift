@@ -68,14 +68,29 @@ private nonisolated(unsafe) let call = #/
 /#
 private nonisolated(unsafe) let translation = #/\.(\w+):\s*"((?:[^"\\]|\\.)*)"/#
 
-// shortcut: every value counts as a text, which a catalog writes `%@`. A number's is `%lld`: say which when a word
-// holds one.
-
-/// A literal's text as the catalog holds it: a value in it is `%@` there.
-private func plain(_ literal: Substring) -> String {
-    String(literal)
-        .replacing(#/\\\((?:[^()]|\([^()]*\))*\)/#, with: "%@")
+/// A literal's text as the catalog holds it: each value in it is written as the word's key writes it, `%@` for a text
+/// and `%lld` for a number.
+private func plain(_ literal: Substring, like key: String = "") -> String {
+    var marks = key.matches(of: #/%lld|%@/#).map { String($0.output) }[...]
+    return String(literal)
+        .replacing(#/\\\((?:[^()]|\([^()]*\))*\)/#) { _ in marks.popFirst() ?? "%@" }
+        .replacing(#/\\u\{([0-9A-Fa-f]+)\}/#) { match in
+            UInt32(match.output.1, radix: 16).flatMap(UnicodeScalar.init).map { String($0) } ?? ""
+        }
         .replacing(#/\\(["\\])/#) { String($0.output.1) }
+}
+
+/// What is wrong with a Hebrew line: its quotes are ״ (U+05F4), since “ and ” aren't mirrored and would stand the wrong
+/// way round, and it writes no U+2068 or U+2069 of its own, since Foundation sets each value apart by itself.
+private func faultsInHebrew(_ hebrew: String, of key: String, path: String) -> [String] {
+    var faults: [String] = []
+    if hebrew.unicodeScalars.contains(where: { $0 == "\u{201C}" || $0 == "\u{201D}" }) {
+        faults.append("\(path): “\(key)” quotes with “ and ” in Hebrew")
+    }
+    if hebrew.unicodeScalars.contains(where: { $0 == "\u{2068}" || $0 == "\u{2069}" }) {
+        faults.append("\(path): “\(key)” sets a value apart itself, so it stands apart twice")
+    }
+    return faults
 }
 
 /// What is wrong with any source file, `Words.swift` or not.
@@ -107,15 +122,16 @@ private func words(in text: String, path: String) -> (words: [Word], faults: [St
         faults.append("\(path): a word is not written as literals, which this test can't read")
     }
     for match in read {
+        let key = plain(match.output.1)
         let others = Dictionary(
-            match.output.2.matches(of: translation).map { (String($0.output.1), plain($0.output.2)) },
+            match.output.2.matches(of: translation).map { (String($0.output.1), plain($0.output.2, like: key)) },
             uniquingKeysWith: { first, _ in first },
         )
-        let key = plain(match.output.1)
-        words.append(Word(key: key, english: match.output.3.map(plain) ?? key, others: others))
+        words.append(Word(key: key, english: match.output.3.map { plain($0, like: key) } ?? key, others: others))
         for language in languages where others[language, default: ""].isEmpty {
             faults.append("\(path): “\(key)” lacks \(language)")
         }
+        faults += others["he"].map { faultsInHebrew($0, of: key, path: path) } ?? []
         // English pasted where the Hebrew goes is not Hebrew. "iOS" is a name, the same in both.
         if key != "iOS", let hebrew = others["he"], !hebrew.isEmpty, !hebrew.contains(#/[\u{05D0}-\u{05EA}]/#) {
             faults.append("\(path): “\(key)” has no Hebrew letter in its Hebrew")
@@ -190,6 +206,15 @@ struct WordsTests {
         ("New/Words.swift", #"enum NewWords { static let send: LocalizedStringResource = "Send" }"#),
         ("New/Words.swift", #"enum NewWords { static var send: R { LocalizedStringResource("Send") } }"#),
         ("New/Words.swift", #"enum NewWords { static var send: R { Language.word(key, [.he: "שלח"]) } }"#),
+        ("New/Words.swift", #"enum NewWords { static var send: R { Language.word("Send", [.he: "“שלח”"]) } }"#),
+        (
+            "New/Words.swift",
+            #"""
+            enum NewWords { static func gone(_ name: String) -> R {
+                Language.word("%@ is gone.", [.he: "\u{2068}\(name)\u{2069} איננו."], english: "\(name) is gone.")
+            } }
+            """#,
+        ),
         ("New/Words.swift", #"extension Words { static var send: R { Language.word("Send", [.he: "שלח"]) } }"#),
         ("New/View.swift", #"Text("Send")"#),
         ("New/View.swift", #"Button("Send", action: send)"#),
@@ -226,14 +251,29 @@ struct WordsTests {
     @Test func `a word with a value in it is read with the value's place marked`() {
         let text = #"""
         enum NewWords { static func gone(_ name: String) -> R {
-            Language.word("“%@” is gone.", [.he: "“\(name)” איננו."], english: "“\(name)” is gone.")
+            Language.word("“%@” is gone.", [.he: "״\(name)״ איננו."], english: "“\(name)” is gone.")
         } }
         """#
         let (words, faults) = read(["New/Words.swift": text])
 
         #expect(faults.isEmpty)
         #expect(words.map(\.english) == ["“%@” is gone."])
-        #expect(words.map(\.others) == [["he": "“%@” איננו."]])
+        #expect(words.map(\.others) == [["he": "״%@״ איננו."]])
+    }
+
+    @Test func `a number in a word is marked as its key marks it`() {
+        let text = #"""
+        enum NewWords { static func parts(_ count: Int, _ size: String) -> R {
+            Language.word("%lld parts, %@.", [
+                .he: "\(count) חלקים, \(size).",
+            ], english: "\(count) parts, \(size).")
+        } }
+        """#
+        let (words, faults) = read(["New/Words.swift": text])
+
+        #expect(faults.isEmpty)
+        #expect(words.map(\.english) == ["%lld parts, %@."])
+        #expect(words.map(\.others) == [["he": "%lld חלקים, %@."]])
     }
 
     @Test(arguments: [
@@ -318,6 +358,15 @@ struct WordsTests {
         #expect(try gone(.en) == "Lost: trips.csv")
         // Foundation sets a value apart in a Hebrew line, with U+2068 and U+2069.
         #expect(try gone(.he) == "אבד: \u{2068}trips.csv\u{2069}")
+    }
+
+    @Test func `a value in a Hebrew line is set apart once`() {
+        let name = "trips.csv"
+        let word = Language.word(
+            "“%@” is gone.", [.he: "״\(name)״ איננו."], english: "“\(name)” is gone.", in: .he,
+        )
+
+        #expect(String(localized: word) == "״\u{2068}trips.csv\u{2069}״ איננו.")
     }
 
     /// Why an app gives a word it replaces in all its languages (docs/keeping-it-out.md, "Words of your own"): with no

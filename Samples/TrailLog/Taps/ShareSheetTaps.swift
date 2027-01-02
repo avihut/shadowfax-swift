@@ -118,86 +118,10 @@ extension ParityTaps {
         }
     }
 
-    private func chooseSaveToFiles(_ app: XCUIApplication) {
-        let sheet = app.otherElements["ActivityListView"]
-        XCTAssertTrue(sheet.waitForExistence(timeout: 30))
-        pause()
-        let save = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Save to Files'")).firstMatch
-        for _ in 1 ... 4 where !(save.exists && save.isHittable) {
-            sheet.swipeUp()
-        }
-        XCTAssertTrue(save.waitForExistence(timeout: 10), "no Save to Files in the share sheet")
-        save.tap()
-    }
-
-    /// The Save of Save to Files, once it stands. Its buttons are another process's, so they are looked for by their
-    /// words.
-    private func saveInFiles(_ app: XCUIApplication) -> XCUIElement {
-        let save = app.buttons.matching(NSPredicate(format: "label == 'Save'")).firstMatch
-        let stands = NSPredicate(format: "exists == true AND isHittable == true")
-        if !holds(stands, of: save, within: 20) {
-            // Files may open where a back-out left it, on its Browse page.
-            let folder = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'On My iPhone'"))
-                .firstMatch
-            if folder.exists {
-                folder.tap()
-            }
-            XCTAssertTrue(holds(stands, of: save, within: 20), "Save to Files did not come up")
-        }
-        pause()
-        picture("save-to-files")
-        return save
-    }
-
-    /// Backs out of Save to Files, by its Cancel. On iOS 18 its first page has none: the page behind its Browse is
-    /// tried, and then the sheet is swiped down by its bar.
-    private func cancelThere(_ app: XCUIApplication) {
-        let save = saveInFiles(app)
-        let cancel = app.buttons.matching(NSPredicate(format: "label == 'Cancel'")).firstMatch
-        if !cancel.exists {
-            let browse = app.buttons.matching(NSPredicate(format: "label == 'Browse'")).firstMatch
-            if browse.exists {
-                browse.tap()
-            }
-        }
-        if cancel.waitForExistence(timeout: 5) {
-            pause()
-            cancel.tap()
-        } else {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.11)).press(
-                forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)),
-            )
-        }
-        XCTAssertTrue(save.waitForNonExistence(timeout: 10), "Save to Files is still up")
-        pause()
-        picture("after-the-back-out")
-        // What took the whole share sheet with it would be no back-out.
-        XCTAssertTrue(
-            app.otherElements["ActivityListView"].waitForExistence(timeout: 5),
-            "the share sheet went with Save to Files",
-        )
-    }
-
     private func saveThere(_ app: XCUIApplication) {
         let save = saveInFiles(app)
         save.tap()
         XCTAssertTrue(save.waitForNonExistence(timeout: 30), "Save to Files is still up")
-        closeShareSheetIfItStayed(app)
-    }
-
-    /// The share sheet may go by itself after an action, and if it hasn't, the person closes it.
-    private func closeShareSheetIfItStayed(_ app: XCUIApplication) {
-        pause()
-        if app.otherElements["ActivityListView"].exists {
-            closeShareSheet(app)
-        }
-        pause()
-    }
-
-    /// Chooses "Save to Files" in the share sheet, cancels there, and then closes the share sheet.
-    private func backOutOfSavingToFiles(_ app: XCUIApplication) {
-        chooseSaveToFiles(app)
-        cancelThere(app)
         closeShareSheetIfItStayed(app)
     }
 
@@ -220,6 +144,93 @@ extension ParityTaps {
         app.buttons["trips.row.3"].tap()
         XCTAssertTrue(
             app.navigationBars["Quillwort Marsh"].waitForExistence(timeout: 10), "the tap on the app didn't land",
+        )
+    }
+}
+
+/// The steps in and out of "Save to Files", for every class that has a share sheet to leave.
+@MainActor
+extension XCTestCase {
+    /// Chooses "Save to Files" in the share sheet, cancels there, and then closes the share sheet.
+    func backOutOfSavingToFiles(_ app: XCUIApplication) {
+        chooseSaveToFiles(app)
+        cancelThere(app)
+        closeShareSheetIfItStayed(app)
+    }
+
+    /// The share sheet may go by itself after an action, and if it hasn't, the person closes it.
+    func closeShareSheetIfItStayed(_ app: XCUIApplication) {
+        pause()
+        if app.otherElements["ActivityListView"].exists {
+            closeShareSheet(app)
+        }
+        pause()
+    }
+
+    func chooseSaveToFiles(_ app: XCUIApplication) {
+        let sheet = app.otherElements["ActivityListView"]
+        XCTAssertTrue(sheet.waitForExistence(timeout: 30))
+        pause()
+        let save = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Save to Files'")).firstMatch
+        // Wait before any swipe: a sheet still settling says no to hittable, and XCUITest refuses a swipe on it.
+        if !holds(NSPredicate(format: "exists == true AND isHittable == true"), of: save, within: 15) {
+            for _ in 1 ... 4 where !(save.exists && save.isHittable) {
+                sheet.swipeUp()
+            }
+        }
+        XCTAssertTrue(save.waitForExistence(timeout: 10), "no Save to Files in the share sheet")
+        save.tap()
+    }
+
+    /// The Save of Save to Files, once it stands. Its buttons are another process's, so they are looked for by their
+    /// words.
+    func saveInFiles(_ app: XCUIApplication) -> XCUIElement {
+        let save = app.buttons.matching(NSPredicate(format: "label == 'Save'")).firstMatch
+        let stands = NSPredicate(format: "exists == true AND isHittable == true")
+        if !holds(stands, of: save, within: 20) {
+            // Files may open where a back-out left it, on its Browse page.
+            let folder = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'On My iPhone'"))
+                .firstMatch
+            if folder.exists {
+                folder.tap()
+            }
+            XCTAssertTrue(holds(stands, of: save, within: 20), "Save to Files did not come up")
+        }
+        pause()
+        picture("save-to-files")
+        return save
+    }
+
+    /// Backs out of Save to Files, by its Cancel. On iOS 18 its first page has none: the page behind its Browse is
+    /// tried, and then the sheet is swiped down by its bar.
+    func cancelThere(_ app: XCUIApplication) {
+        let save = saveInFiles(app)
+        // Not the composer's, which says the same before iOS 26.
+        let notTheComposers = NSPredicate(format: "label == 'Cancel' AND identifier != 'composer.cancel'")
+        let cancel = app.buttons.matching(notTheComposers).firstMatch
+        if !cancel.exists {
+            let browse = app.buttons.matching(NSPredicate(format: "label == 'Browse'")).firstMatch
+            if browse.exists {
+                browse.tap()
+            }
+        }
+        if cancel.waitForExistence(timeout: 5) {
+            pause()
+            cancel.tap()
+            // On iOS 18 the Browse page has no Save, whose going would say it below.
+            XCTAssertTrue(cancel.waitForNonExistence(timeout: 10), "Save to Files is still up")
+        } else {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.11)).press(
+                forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)),
+            )
+        }
+        XCTAssertTrue(save.waitForNonExistence(timeout: 10), "Save to Files is still up")
+        pause()
+        picture("after-the-back-out")
+        // What took the whole share sheet with it would be no back-out.
+        XCTAssertTrue(
+            app.otherElements["ActivityListView"].waitForExistence(timeout: 5),
+            "the share sheet went with Save to Files",
         )
     }
 }

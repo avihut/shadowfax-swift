@@ -317,8 +317,9 @@ final class Departure {
     /// There only while a close waits.
     private var limited: Task<Void, Never>?
 
-    /// - Parameter limit: Returns when a wait has lasted long enough, or when it is cancelled.
-    init(limit: @escaping @MainActor () async -> Void = { try? await Task.sleep(for: .seconds(2)) }) {
+    /// - Parameter limit: Returns when a wait has lasted long enough, or when it is cancelled. Ten seconds, since Slow
+    ///   animations runs every window at a fifth of its speed: about 6 s for what took 1.2.
+    init(limit: @escaping @MainActor () async -> Void = { try? await Task.sleep(for: .seconds(10)) }) {
         self.limit = limit
     }
 

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Prints what `xcodebuild test` is to be told so that it runs one part of the tap tests: `taps-part.sh 1/3` is the
-# first of three. The parts run side by side, each in a job of its own (.github/workflows/ci.yml).
+# Prints what `xcodebuild test` is to be told so that it runs one part of the tap tests: `taps-part.sh 1/4` is the
+# first of four. The parts run side by side, each in a job of its own (.github/workflows/ci.yml).
 #
 # The list, which every part reads: one line a part, naming the test classes it runs. The last part of a run has no
 # line. It runs every test no line names, so a class that nobody lists still runs. One more job is one more line
@@ -8,26 +8,25 @@
 set -eu
 list='
 ParityTaps
-MendTaps ActionTaps
+ActionTaps HebrewTaps
+MendTaps ReportTaps
 '
 
 die() {
     echo "taps: $*" >&2
     exit 1
 }
-# TRIAL: `nine` is the share and close tests of V1.15.
-if [ "$1" = nine ]; then
+# TRIAL: `report7` is the composer's picture and share sheet tests.
+if [ "$1" = report7 ]; then
     for test in \
-        testTheAppTakesATapAfterABackOutFromARowsShareSheet \
-        testTheAppTakesATapAfterABackOutFromAnEndingSaidOverIt \
-        testAFileThatAnActionSharesIsSavedWholeBeforeOursIsRemoved \
-        testAFileSharedWithTheMenuClosedIsSavedWhole \
-        testAFileSharedAsTheAppComesBackIsSavedWhole \
-        testASecondActionAfterABackOutWorksAndEndsTheShareSheet \
-        testAFileIsRemovedWhenTheShareSheetIsClosedAfterABackOut \
-        testCloseThenTheStepsRunOnceTenTimesInARow \
-        testACloseJustAfterASheetsButtonWaitsForTheSheetAndRunsTheStepsOnce; do
-        echo "-only-testing:TrailLogTaps/ParityTaps/$test"
+        ReportTaps/testAReportFromCodeHasItsWordsItsTextAndAPicture \
+        ReportTaps/testAnEndingNoRowHasShownIsSaidOverTheComposerAndBothStay \
+        ReportTaps/testThePictureOverASheetAnAlertTheKeyboardAndAPasswordField \
+        ReportTaps/testThePictureIsTheOpeningsAndInALiveMenuTheRowsPress \
+        HebrewTaps/testTheComposerInHebrew \
+        ReportTaps/testAReportFromTheMenuIsShownWholeSharedAndLeavesNothing \
+        ReportTaps/testBackingOutOfSavingToFilesAndClosingTheShareSheetLeavesTheReportWhole; do
+        echo "-only-testing:TrailLogTaps/$test"
     done
     exit 0
 fi

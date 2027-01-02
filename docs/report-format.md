@@ -40,13 +40,13 @@ One JSON object, in UTF-8.
 | `cause` | string | Yes | What set the report off, such as `shake` |
 | `system` | object | Yes | `name` (such as `iOS`) and `version` (such as `26.2`) of the operating system |
 | `device` | object | Yes | `model`: the hardware's model identifier, such as `iPhone18,3`. It is the same for every phone of that model |
-| `parts` | array | No | The parts, in the order the reporter saw them. It may be empty |
+| `parts` | array | No | The parts, in the order they were added. The composer shows the pictures first. It may be empty |
 
 Each entry of `parts`:
 
 | Field | Type | May be missing | What it is |
 | --- | --- | --- | --- |
-| `title` | string | No | What the part is called, as the reporter saw it. Any text: it may be empty, repeat another or hold line breaks |
+| `title` | string | No | What the part is called. The reporter may have seen it under another name, in their own language, which the report doesn't hold. Any text: it may be empty, repeat another or hold line breaks |
 | `kind` | string | No | `picture`, `recording`, `file`, `text` or `values` |
 | `file` | string | No | Where the part is, from the report's folder: `parts/…` |
 | `size` | number | No | The file's size in bytes |

@@ -3,8 +3,8 @@ import SwiftUI
 /// Anything a menu is made of. The package's own triggers and rows are built on this and nothing else, so an
 /// app's extension can do all that they do.
 ///
-/// Both parts are optional: an extension that only opens the menu writes ``attach(to:)``, and one that only
-/// shows rows writes ``rows``.
+/// Every part is optional: an extension that only opens the menu writes ``attach(to:)``, one that only shows rows
+/// writes ``rows``, and one that only adds to a report writes ``collect(into:)``.
 @MainActor
 public protocol DebugExtension {
     /// The type of ``rows``. Swift works it out from them.
@@ -21,11 +21,37 @@ public protocol DebugExtension {
     ///
     /// Nothing that runs while the menu is closed may start here, unless the extension is the trigger itself.
     func attach(to menu: Shadowfax)
+
+    /// Called just before the menu comes up, with the app still as it was: before the keyboard is put away and before
+    /// the menu has a window. Work that belongs to an open menu starts here. The menu waits for it, so keep it short.
+    ///
+    /// It is paired with ``menuDidClose()``. Where no menu comes up after all, as when one is up already, both are
+    /// called, one right after the other.
+    func menuWillOpen()
+
+    /// Called when the menu has left the screen, before what was given to ``Shadowfax/close(then:)`` runs. What
+    /// ``menuWillOpen()`` started stops here, and what it kept is let go.
+    func menuDidClose()
+
+    /// What the extension puts into a report. It is asked each time a report is started, on the main actor, and may
+    /// read the extension's own properties. Add what goes in every report, and offer what is only made when asked for.
+    /// Keep it quick. In a customer's install it is never asked, unless the menu was made with
+    /// `startsForCustomers: true`.
+    func collect(into report: inout ReportDraft)
 }
 
 public extension DebugExtension {
     /// Watches for nothing.
     func attach(to _: Shadowfax) {}
+
+    /// Starts nothing.
+    func menuWillOpen() {}
+
+    /// Stops nothing.
+    func menuDidClose() {}
+
+    /// Puts nothing in a report.
+    func collect(into _: inout ReportDraft) {}
 }
 
 public extension DebugExtension where RowsContent == EmptyView {

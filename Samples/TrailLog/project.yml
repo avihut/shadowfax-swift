@@ -68,16 +68,19 @@ targets:
       - package: Shadowfax
         product: ShadowfaxDiagnostics
         link: false
+      - package: Shadowfax
+        product: ShadowfaxReports
+        link: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).traillog
       configs:
         Debug:
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) TRAIL_LOG_MENU
-          OTHER_LDFLAGS: $(inherited) "$(BUILT_PRODUCTS_DIR)/Shadowfax.o" "$(BUILT_PRODUCTS_DIR)/ShadowfaxDiagnostics.o"
+          OTHER_LDFLAGS: $(inherited) "$(BUILT_PRODUCTS_DIR)/Shadowfax.o" "$(BUILT_PRODUCTS_DIR)/ShadowfaxDiagnostics.o" "$(BUILT_PRODUCTS_DIR)/ShadowfaxReports.o"
         Beta:
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) TRAIL_LOG_MENU
-          OTHER_LDFLAGS: $(inherited) "$(BUILT_PRODUCTS_DIR)/Shadowfax.o" "$(BUILT_PRODUCTS_DIR)/ShadowfaxDiagnostics.o"
+          OTHER_LDFLAGS: $(inherited) "$(BUILT_PRODUCTS_DIR)/Shadowfax.o" "$(BUILT_PRODUCTS_DIR)/ShadowfaxDiagnostics.o" "$(BUILT_PRODUCTS_DIR)/ShadowfaxReports.o"
         Release:
           EXCLUDED_SOURCE_FILE_NAMES: Shadowfax.xcstrings
         StoreDebug:
@@ -92,6 +95,8 @@ targets:
         product: Shadowfax
       - package: Shadowfax
         product: ShadowfaxDiagnostics
+      - package: Shadowfax
+        product: ShadowfaxReports
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).traillog.test
@@ -113,6 +118,8 @@ targets:
         product: Shadowfax
       - package: Shadowfax
         product: ShadowfaxDiagnostics
+      - package: Shadowfax
+        product: ShadowfaxReports
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).traillog.linked

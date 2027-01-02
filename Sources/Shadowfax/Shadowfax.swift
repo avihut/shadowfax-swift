@@ -42,6 +42,8 @@ public final class Shadowfax {
     /// What holds the menu on the screen. It is nil while the menu is closed.
     private(set) var presented: AnyObject?
     private var isAttached = false
+    /// An extension is being told that the menu is about to open.
+    private var isOpening = false
     private let lock: SecondLock
     /// The kept switches, which are read once the lock has opened.
     private let switches: Switches
@@ -88,8 +90,15 @@ public final class Shadowfax {
     public func open() {
         switch lock.isOpen {
         case true?:
-            guard presented == nil else { return }
-            presented = present?(self)
+            guard presented == nil, !isOpening, let present else { return }
+            isOpening = true
+            defer { isOpening = false }
+            extensions.forEach { $0.menuWillOpen() }
+            presented = present(self)
+            // No menu came up: nothing may be left believing that it is open.
+            if presented == nil {
+                extensions.forEach { $0.menuDidClose() }
+            }
         case false?:
             return
         case nil:
@@ -112,7 +121,7 @@ public final class Shadowfax {
     /// ```
     ///
     /// A question or a sheet of a row's that is still closing finishes first, and so does the menu's own sheet. If
-    /// iOS gives no word of the first within two seconds, the menu closes all the same. With no menu up, `then` runs
+    /// iOS gives no word of the first within ten seconds, the menu closes all the same. With no menu up, `then` runs
     /// before this returns. It is kept by the menu, not by the row that asked, so it runs though the row is gone by
     /// then. An ``ActionRow`` whose action asked for the close shows nothing of that run at the next opening, unless
     /// it ended in a failure or in a file.
@@ -176,6 +185,7 @@ public final class Shadowfax {
     func closed() {
         presented = nil
         runs.menuClosed()
+        extensions.forEach { $0.menuDidClose() }
         let waiting = whenClosed
         whenClosed = []
         for then in waiting {

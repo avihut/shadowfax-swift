@@ -43,9 +43,10 @@ extension ParityTaps {
         XCTAssertEqual(count.label, "Steps ran 1 times")
         let waited = app.staticTexts["menu.closeSteps.waited"].label
         note("close-from-a-sheet", waited)
-        // No wait for the sheet is next to no time, and a cut at the limit is two seconds or more.
+        // No wait for the sheet is next to no time. Under 5 s is well under the limit of ten, so that it still tells
+        // iOS's word from the limit.
         let milliseconds = Int(waited.filter(\.isNumber)) ?? 0
         XCTAssertGreaterThan(milliseconds, 300, "the menu did not wait for the sheet")
-        XCTAssertLessThan(milliseconds, 2000, "the menu was cut off at the limit")
+        XCTAssertLessThan(milliseconds, 5000, "the menu left by the limit, or near it, and not by iOS's word")
     }
 }

@@ -82,13 +82,13 @@ case $status in
 1) third="NOT absent: unused leftovers of Shadowfax, listed above. The app's own menu is not in it" ;;
 *) third="not read" && fail "way 3: the store app could not be read (exit $status)" ;;
 esac
-# What is left is of the two parts the app links, so a store build that is meant to hold them passes: the check's
+# What is left is of the three parts the app links, so a store build that is meant to hold them passes: the check's
 # list of parts, tried on a real build.
 held=0
-bash tools/absent.sh --may-hold Shadowfax --may-hold ShadowfaxDiagnostics \
+bash tools/absent.sh --may-hold Shadowfax --may-hold ShadowfaxDiagnostics --may-hold ShadowfaxReports \
     "$out/TrailLogLinked-Release.xcarchive" >"$out/held.txt" 2>&1 || held=$?
 cat "$out/held.txt"
-[ "$held" -eq 0 ] || fail "way 3: with its two parts named as held, the check still finds something (exit $held)"
+[ "$held" -eq 0 ] || fail "way 3: with its three parts named as held, the check still finds something (exit $held)"
 ! has_menu TrailLogLinked Release || fail "way 3: the app's debug menu is in the store app: the flag did not remove it"
 left_in 3 TrailLogLinked Beta
 has_menu TrailLogLinked Beta || fail "way 3: the menu's word is not found where the menu is, so its absence proves nothing"
