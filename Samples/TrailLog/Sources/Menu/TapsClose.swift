@@ -4,7 +4,7 @@
     import Shadowfax
     import SwiftUI
 
-    /// How often the steps that were handed to `close` have run, and whether the menu waited before the last run.
+    /// How often the steps that were handed to `close` have run, and how long the menu took before the last run.
     @MainActor
     @Observable
     private final class TapsSteps {
@@ -34,9 +34,8 @@
             )
             Text(verbatim: "Steps ran \(TapsSteps.shared.ran) times")
                 .accessibilityIdentifier("menu.closeSteps.count")
-            // A menu that waited for the sheet to go takes over half a second, and one that didn't takes next to none.
             if let waited = TapsSteps.shared.waited {
-                Text(verbatim: waited > .milliseconds(300) ? "The menu waited" : "The menu did not wait")
+                Text(verbatim: "The menu waited \(Int(waited / .milliseconds(1))) ms")
                     .accessibilityIdentifier("menu.closeSteps.waited")
             }
             Button("Close from a sheet, a moment later") { isSheet = true }

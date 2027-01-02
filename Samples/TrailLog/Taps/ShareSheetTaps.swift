@@ -151,6 +151,13 @@ extension ParityTaps {
         }
         pause()
         picture("after-the-back-out")
+        // A swipe that took the whole share sheet with it would be no back-out.
+        let isUp = app.otherElements["ActivityListView"].waitForExistence(timeout: 5)
+        if #available(iOS 26, *) {
+            XCTAssertTrue(isUp, "the share sheet went with Save to Files")
+        } else {
+            note("share-sheet-after-the-back-out", isUp ? "still up" : "gone")
+        }
     }
 
     private func saveThere(_ app: XCUIApplication) {
