@@ -1,3 +1,5 @@
+import Foundation
+
 /// The end of a share sheet, as the composer is told it: once. The sheet may say it twice, or not at all.
 @MainActor
 final class ShareEnd {
@@ -11,6 +13,8 @@ final class ShareEnd {
     /// - Returns: Whether it was a back-out from an action, with the sheet still up: nothing has ended, and the
     ///   handler is to be set again.
     func told(chose: Bool, completed: Bool, error: (any Error)?, isUp: Bool) -> Bool {
+        // An action that tells its own Cancel as an error is the person changing their mind, and no failure.
+        let error = (error as? CocoaError)?.code == .userCancelled ? nil : error
         if chose, !completed, isUp {
             failure = error ?? failure
             return true

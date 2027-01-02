@@ -86,7 +86,10 @@
             )
             sheet.popoverPresentationController?.permittedArrowDirections = []
             let end = ShareEnd()
-            sheet.gone = { [weak top, weak sheet] in
+            sheet.gone = { [weak self, weak top, weak sheet] in
+                // The swipe shuts at once. Where an action's own screen stands in the sheet's place and no end is
+                // ever told, Stop is then the way back, and it keeps the report.
+                self?.composer?.isCovered = false
                 // A turn later: what the handler is told of the same end comes first, and a screen that took the
                 // sheet's place is there. The sheet itself, still on its way out, is not another.
                 Task {

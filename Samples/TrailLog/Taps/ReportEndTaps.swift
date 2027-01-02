@@ -9,26 +9,7 @@ extension ReportTaps {
         let words = element(app, "composer.words")
         type("abc", into: words, of: app)
         send(app)
-        let sheet = app.otherElements["ActivityListView"]
-        XCTAssertTrue(sheet.waitForExistence(timeout: 30))
-        pause()
-        let save = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Save to Files'")).firstMatch
-        for _ in 1 ... 4 where !(save.exists && save.isHittable) {
-            sheet.swipeUp()
-        }
-        XCTAssertTrue(save.waitForExistence(timeout: 10), "no Save to Files in the share sheet")
-        save.tap()
-        // The Files sheet's own Cancel. It is another process's, so it is looked for by its words.
-        let cancel = app.buttons.matching(NSPredicate(format: "label == 'Cancel'")).firstMatch
-        XCTAssertTrue(cancel.waitForExistence(timeout: 30), "no Cancel in Save to Files")
-        pause()
-        cancel.tap()
-        pause()
-        picture("composer-after-the-back-out")
-        // Some versions of iOS take the share sheet away with it.
-        if sheet.waitForExistence(timeout: 5) {
-            closeShareSheet(app)
-        }
+        backOutOfSavingToFiles(app)
 
         XCTAssertTrue(element(app, "composer.send").waitForExistence(timeout: 20), "not back at the report")
         XCTAssertEqual(words.value as? String, "abc")

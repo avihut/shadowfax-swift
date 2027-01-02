@@ -1,3 +1,4 @@
+import Foundation
 @testable import ShadowfaxReports
 import Testing
 
@@ -66,6 +67,17 @@ struct ShareEndTests {
         _ = end.told(chose: true, completed: true, error: nil, isUp: false)
 
         #expect(told.answers == ["sent"])
+    }
+
+    @Test(arguments: [true, false])
+    func `an action's own Cancel is no failure`(isUp: Bool) {
+        let end = end()
+        let cancel = NSError(domain: NSCocoaErrorDomain, code: NSUserCancelledError)
+
+        _ = end.told(chose: true, completed: false, error: cancel, isUp: isUp)
+        end.sheetWent(showingAnother: false)
+
+        #expect(told.answers == ["closed"])
     }
 
     @Test(arguments: [true, false])

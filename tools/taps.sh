@@ -1,6 +1,6 @@
 #!/bin/bash
 # Presses Trail Log's controls in a simulator, as a finger does (mise.toml, `taps`), from the repo's folder:
-#   taps.sh <simulator's name> [<part>, such as 1/3]
+#   taps.sh <simulator's name> [<part>, such as 1/4]
 # A test that fails runs once more, alone, once the others are done, with Trail Log installed anew. Green then, the run
 # is green and says so: `SECOND TRY:` in what it prints, and a warning on the run's page. Failed twice is failed, and a
 # crash of Trail Log fails the run at once. A test runner that never began is started once more, once. The run fails
