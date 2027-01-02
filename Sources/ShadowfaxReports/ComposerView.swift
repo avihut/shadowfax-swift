@@ -48,6 +48,24 @@
         }
     }
 
+    private extension View {
+        /// Before iOS 26, tells `drag` when a finger scrolls this scroll view and when it lets go.
+        @ViewBuilder
+        func noting(dragsIn drag: Binding<PageDrag>) -> some View {
+            if #available(iOS 26, *) {
+                self
+            } else {
+                onScrollPhaseChange { old, new in
+                    if new == .interacting {
+                        drag.wrappedValue.began()
+                    } else if old == .interacting {
+                        drag.wrappedValue.ended()
+                    }
+                }
+            }
+        }
+    }
+
     /// The system's close button from iOS 26, and before it a plain one that says "Cancel".
     private struct CancelButton: View {
         let action: @MainActor () -> Void
@@ -93,6 +111,8 @@
         /// A file that the system's preview shows.
         @State private var file: URL?
         @FocusState private var isInWords: Bool
+        /// Told of on iOS 18 alone: see `PageDrag`.
+        @State private var drag = PageDrag()
 
         var body: some View {
             NavigationStack(path: $path) {
@@ -113,6 +133,7 @@
                             .padding()
                     }
                 }
+                .noting(dragsIn: $drag)
                 .scrollDismissesKeyboard(.interactively)
                 .navigationTitle(Text(ReportsWords.newReport))
                 .navigationBarTitleDisplayMode(.inline)
@@ -154,6 +175,7 @@
                             }
                         }
                     }
+                    .noting(dragsIn: $drag)
                 }
                 ForEach(others) { item in
                     PartCard(item: item, open: { open(item) }, remove: { remove(item) })
@@ -187,8 +209,9 @@
             return lines.map { String(localized: $0) }.joined(separator: " ")
         }
 
+        /// Every button of the page comes here or to `remove`, so a drag is kept from both in one place each.
         private func open(_ item: ReportAssembly.Item) {
-            guard let made = item.state.made else { return }
+            guard !drag.tookThePress(), let made = item.state.made else { return }
             // Whoever opens a part has stopped writing. A keyboard left up comes back with the page, and the page has
             // been seen to leave that one no room: the last parts stayed under it.
             isInWords = false
@@ -201,6 +224,7 @@
         }
 
         private func remove(_ item: ReportAssembly.Item) {
+            guard !drag.tookThePress() else { return }
             composer.remove(item.id)
         }
     }
