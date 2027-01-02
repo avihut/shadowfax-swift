@@ -19,7 +19,7 @@ concurrency:
 # The runners are xcode-27, macos-26 or ubuntu-latest and no other: a larger one is billed, public repo or not.
 jobs:
   # One after another on one Mac: together they take about a third of what a part of the taps does, and a full run holds
-  # five Macs. Each step after `check` runs after a red one too, which leaves the job red. None runs where the setup
+  # six Macs. Each step after `check` runs after a red one too, which leaves the job red. None runs where the setup
   # failed, so that nothing looks green that never had its tools.
   checks:
     runs-on: xcode-27
@@ -51,14 +51,14 @@ jobs:
       - if: *after_setup
         run: mise run test
 
-  # The tap tests in three jobs side by side. tools/taps-part.sh says which classes each runs.
+  # The tap tests in four jobs side by side. tools/taps-part.sh says which classes each runs.
   taps:
     runs-on: xcode-27
     timeout-minutes: 60
     strategy:
       fail-fast: false # one red part mustn't take the others' evidence with it
       matrix:
-        part: [1, 2, 3]
+        part: [1, 2, 3, 4]
     steps:
       - *checkout
       - *xcode

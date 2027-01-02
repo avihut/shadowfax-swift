@@ -1,13 +1,14 @@
 #!/bin/sh
-# Prints what `xcodebuild test` is to be told so that it runs one part of the tap tests: `taps-part.sh 1/3` is the
-# first of three. The parts run side by side, each in a job of its own (.github/workflows/ci.yml).
+# Prints what `xcodebuild test` is to be told so that it runs one part of the tap tests: `taps-part.sh 1/4` is the
+# first of four. The parts run side by side, each in a job of its own (.github/workflows/ci.yml).
 #
 # The list, which every part reads: one line a part, naming the test classes it runs. The last part of a run has no
 # line. It runs every test no line names, so a class that nobody lists still runs. One more job is one more line
 # here and one more number in ci.yml's matrix.
 set -eu
 list='
-ParityTaps ActionTaps
+ParityTaps
+ActionTaps HebrewTaps
 MendTaps ReportTaps
 '
 
