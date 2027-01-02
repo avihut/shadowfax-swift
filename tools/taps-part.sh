@@ -16,9 +16,18 @@ die() {
     echo "taps: $*" >&2
     exit 1
 }
-# TRIAL: `scroll` is ScrollTaps and its control in the composer.
-if [ "$1" = scroll ]; then
+# TRIAL: `drag18` is the drags from buttons on a sheet's page.
+if [ "$1" = drag18 ]; then
+    echo "-only-testing:TrailLogTaps/ReportTaps/testADragThatBeginsOnAButtonOfTheReportPressesNothing"
     echo "-only-testing:TrailLogTaps/ScrollTaps"
+    echo "-only-testing:TrailLogTaps/ReportTaps/testAReportFromTheMenuIsShownWholeSharedAndLeavesNothing"
+    echo "-only-testing:TrailLogTaps/ReportTaps/testThePictureOverASheetAnAlertTheKeyboardAndAPasswordField"
+    exit 0
+fi
+# TRIAL: `drag27` is the drags from buttons on a sheet's page.
+if [ "$1" = drag27 ]; then
+    echo "-only-testing:TrailLogTaps/ReportTaps/testADragThatBeginsOnAButtonOfTheReportPressesNothing"
+    echo "-only-testing:TrailLogTaps/ReportTaps/testAReportFromTheMenuIsShownWholeSharedAndLeavesNothing"
     exit 0
 fi
 part=${1%/*}

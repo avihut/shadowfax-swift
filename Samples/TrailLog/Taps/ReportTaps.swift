@@ -14,9 +14,12 @@ final class ReportTaps: XCTestCase {
 
     @MainActor
     func testAReportFromTheMenuIsShownWholeSharedAndLeavesNothing() throws {
-        let app = launched("-TrailLogMarkedFile", "YES")
-        let windows = app.windows.count
+        let app = launched(["-TrailLogMarkedFile", "YES"], environment: modalEnvironment)
+        let atLaunch = windowClasses() ?? "no answer"
+        XCTAssertNotEqual(atLaunch, "no answer")
         openComposer(app)
+        let up = windowClasses() ?? "no answer"
+        XCTAssertTrue(up.contains("ShadowfaxReports.ReportWindow"), "a window the check knows: \(up)")
         XCTAssertFalse(app.buttons["menu.close"].exists, "the menu has left")
         picture("composer")
 
@@ -63,7 +66,7 @@ final class ReportTaps: XCTestCase {
         done.tap()
         XCTAssertTrue(done.waitForNonExistence(timeout: 10))
         XCTAssertTrue(waitForNoReportFolders(), "nothing is left: \(reportFolders())")
-        XCTAssertEqual(app.windows.count, windows)
+        expectNoStrangeWindow(atLaunch: atLaunch, composerUp: up)
     }
 
     @MainActor

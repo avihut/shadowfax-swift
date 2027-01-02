@@ -287,6 +287,7 @@ Gaps and questions builders met. Each builder adds its own lines, in its pull re
 - V2.2: every report is `kind` “issue” with no cause: nothing says yet what set it off.
 - V2.2: the picture of the screen has no keyboard, only the empty place for it: iOS draws the keyboard in a window of its own, which no public interface hands to the app.
 - V2.2: the composer ends the app's editing as it opens and doesn't hand the keyboard back as it closes, as the menu does since V1.15: after a report the field that had it has it no longer.
+- V2.2, `ComposerView.swift`: on iOS 18 a scroll view in a sheet doesn't take a button's touch away as the scroll begins, so a drag that scrolled the report also opened the part it began on, and by its button to remove could have taken one away. The report refuses such a press. Not yet seen to hold on iOS 18.
 - V1.15, MenuWindow.swift: a menu that a button of the app's closes, while the app is live behind it and its window has the key, hands the focus back to nobody.
 - V1.15, MenuWindow.swift: a view that brings no keyboard gets nothing back either where the app put up a sheet meanwhile, though nothing would lie over the sheet.
 - V1.15: a field inside an `inputAccessoryView`, as in many chats, is in the keyboard's window and not in the window under the menu. While a person types in it the menu finds no first responder, so neither the field nor the bar is handed back. By reading, not tried.

@@ -154,12 +154,16 @@ extension XCTestCase {
         // The fourth byte of a pixel, and so the highest of its number, is how opaque it is.
         XCTAssertTrue(pixels.allSatisfy { $0 >> 24 == 0xFF }, "some of the picture is see-through")
         guard let screen else { return }
-        XCTAssertEqual([screen.width, screen.height], [image.width, image.height], "the picture is the screen's size")
+        // On iOS 18.6 a screenshot has been a pixel narrower than the screen and the picture of it.
+        XCTAssertLessThanOrEqual(abs(screen.width - image.width), 1, "the picture is the screen's width")
+        XCTAssertLessThanOrEqual(abs(screen.height - image.height), 1, "the picture is the screen's height")
         let shown = self.pixels(of: screen)
-        let black = (0 ..< image.height / 10).filter { row in
-            let at = row * image.width + image.width / 2
+        let black = (0 ..< min(image.height, screen.height) / 10).filter { row in
+            // Each by the length of its own rows.
+            let lit = shown[row * screen.width + screen.width / 2]
+            let drawn = pixels[row * image.width + image.width / 2]
             // Red alone, and well above black: an edge that is drawn soft is not taken for a lit one.
-            return shown[at] & 0xFF > 64 && pixels[at] & 0x00FF_FFFF == 0
+            return lit & 0xFF > 64 && drawn & 0x00FF_FFFF == 0
         }
         XCTAssertEqual(black, [], "black in the picture where the screen is lit")
     }
