@@ -112,7 +112,7 @@ public final class Shadowfax {
     /// ```
     ///
     /// A question or a sheet of a row's that is still closing finishes first, and so does the menu's own sheet. If
-    /// iOS gives no word of the first within two seconds, the menu closes all the same. With no menu up, `then` runs
+    /// iOS gives no word of the first within ten seconds, the menu closes all the same. With no menu up, `then` runs
     /// before this returns. It is kept by the menu, not by the row that asked, so it runs though the row is gone by
     /// then. An ``ActionRow`` whose action asked for the close shows nothing of that run at the next opening, unless
     /// it ended in a failure or in a file.

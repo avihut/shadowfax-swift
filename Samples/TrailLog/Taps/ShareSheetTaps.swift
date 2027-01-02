@@ -123,6 +123,8 @@ extension ParityTaps {
         XCTAssertTrue(sheet.waitForExistence(timeout: 30))
         pause()
         let save = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Save to Files'")).firstMatch
+        // The sheet's actions take a while to come, and a swipe before then is lost.
+        _ = holds(NSPredicate(format: "exists == true AND isHittable == true"), of: save, within: 15)
         for _ in 1 ... 4 where !(save.exists && save.isHittable) {
             sheet.swipeUp()
         }
@@ -163,6 +165,7 @@ extension ParityTaps {
         if cancel.waitForExistence(timeout: 5) {
             pause()
             cancel.tap()
+            XCTAssertTrue(cancel.waitForNonExistence(timeout: 10), "Save to Files is still up")
         } else {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.11)).press(
                 forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)),
