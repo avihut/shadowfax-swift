@@ -155,7 +155,9 @@ extension XCTestCase {
     func backOutOfSavingToFiles(_ app: XCUIApplication) {
         chooseSaveToFiles(app)
         cancelThere(app)
-        closeShareSheetIfItStayed(app)
+        pause() // for a sheet that is on its way out to be gone
+        closeShareSheet(app) // red where the sheet has gone by itself: after a back-out it stays until it is closed
+        pause()
     }
 
     /// The share sheet may go by itself after an action, and if it hasn't, the person closes it.
